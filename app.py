@@ -8,7 +8,7 @@ import streamlit as st
 
 BASE = Path(__file__).parent
 DATA_FILE = BASE / "data" / "scenarios.json"
-LOG_FILE = BASE / "logs" / "results.log"
+LOG_FILE = BASE / "logs" / "hasil.csv"
 
 EMAIL_LABELS = {
     "abaikan": "Abaikan pesan",
