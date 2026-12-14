@@ -4,7 +4,7 @@ venv/
 
 # Data hasil user testing (jangan masuk repo publik)
 logs/
-*.log
+*.csv
 
 # Secret
 .streamlit/secrets.toml
