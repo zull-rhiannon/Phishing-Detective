@@ -60,4 +60,20 @@
       "attachment": "Resi_Pengiriman.apk",
       "indicators": ["lampiran_berbahaya", "domain_beda", "mendesak", "sapaan_generik"],
       "penjelasan": "Lampiran berekstensi .apk/.zip dari pengirim tak dikenal sangat berisiko karena bisa menyusupkan malware atau mencuri data begitu dijalankan. Domain link juga berbeda dari pengirim dan ada tekanan waktu. Ekspedisi asli tidak meminta kamu memasang file lewat pesan. Cara aman: cek resi lewat aplikasi/situs resmi ekspedisi yang kamu ketik sendiri, dan jangan buka lampiran mencurigakan."
+    },
+    {
+      "id": "S05",
+      "is_phishing": false,
+      "from": "Panitia Seminar Kampus <panitia@kampus-contoh.example>",
+      "subject": "Konfirmasi kehadiran & link materi workshop besok",
+      "body": "Halo,\n\nTerima kasih sudah mendaftar pada workshop keamanan digital besok pukul 09.00 WIB. Silakan lihat rundown dan materi awal di tautan berikut jika diperlukan:\nhttps://s.kampus-contoh.example/materi-workshop\n\nTidak ada pengisian password atau data pribadi yang diminta melalui pesan ini.",
+      "link_text": "https://s.kampus-contoh.example/materi-workshop",
+      "login_url": "https://s.kampus-contoh.example/materi-workshop",
+      "login_title": "Materi Workshop - Kampus Contoh",
+      "login_banner": "",
+      "indicators": [],
+      "penjelasan": "Pesan ini sah: dikirim dari alamat yang sesuai konteks, tidak mendesak, dan tidak meminta data sensitif maupun login. Meski memakai tautan pendek, tetap biasakan memastikan sumber pengirimnya jelas sebelum membuka link."
     }
+  ]
+}
+  
