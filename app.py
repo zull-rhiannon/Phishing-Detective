@@ -109,7 +109,7 @@ def top_bar():
     )
 
 
-# ---------- data, state, log ---------
+# ---------- data, state, log ----------
 def load_data():
     try:
         with open(DATA_FILE, encoding="utf-8") as f:
