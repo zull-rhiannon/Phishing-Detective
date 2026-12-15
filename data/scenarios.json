@@ -46,6 +46,18 @@
       "login_banner": "",
       "indicators": [],
       "penjelasan": "Pesan ini sah: domain link cocok dengan pengirim, tidak mendesak, dan tidak meminta data. Kebiasaan paling aman tetap membuka portal lewat alamat yang kamu ketik sendiri."
+    },
+    {
+      "id": "S04",
+      "is_phishing": true,
+      "from": "Info Pengiriman <resi@ekspedisi-cepat-info.example>",
+      "subject": "Paket Anda tertahan - buka lampiran untuk resi",
+      "body": "Pelanggan yang terhormat,\n\nPaket Anda tertahan di gudang karena alamat tidak lengkap. Segera unduh dan jalankan lampiran 'Resi_Pengiriman.apk' (atau 'Detail_Paket.zip') untuk melihat detail dan menjadwalkan ulang pengiriman hari ini.",
+      "link_text": "https://unduh-ekspedisi.example/resi",
+      "login_url": "https://unduh-ekspedisi.example/resi",
+      "login_title": "Ekspedisi Cepat - Unduh Resi",
+      "login_banner": "Unduh dan jalankan file untuk melihat resi pengiriman Anda!",
+      "attachment": "Resi_Pengiriman.apk",
+      "indicators": ["lampiran_berbahaya", "domain_beda", "mendesak", "sapaan_generik"],
+      "penjelasan": "Lampiran berekstensi .apk/.zip dari pengirim tak dikenal sangat berisiko karena bisa menyusupkan malware atau mencuri data begitu dijalankan. Domain link juga berbeda dari pengirim dan ada tekanan waktu. Ekspedisi asli tidak meminta kamu memasang file lewat pesan. Cara aman: cek resi lewat aplikasi/situs resmi ekspedisi yang kamu ketik sendiri, dan jangan buka lampiran mencurigakan."
     }
-  ]
-}
