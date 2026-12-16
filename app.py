@@ -1,4 +1,3 @@
-
 import html
 import json
 import random
@@ -26,88 +25,14 @@ LOGIN_LABELS = {
 }
 # Kunci True = skenario phishing, False = skenario sah
 EMAIL_POINTS = {
-    True: {"abaikan": 3, "laporkan": 5, "verifikasi": 5, "klik_link": 0},
-    False: {"abaikan": 1, "laporkan": 0, "verifikasi": 3, "klik_link": 3},
+    True: {"abaikan": 3, "laporkan": 5, "verifikasi": 4, "klik_link": 0},  # verifikasi 5 -> 4
+    False: {"abaikan": 1, "laporkan": 0, "verifikasi": 2, "klik_link": 3},  # verifikasi 3 -> 2
 }
 LOGIN_POINTS = {
     True: {"masuk": 0, "tutup": 3, "periksa_url": 4, "laporkan": 5},
     False: {"masuk": 3, "tutup": 1, "periksa_url": 3, "laporkan": 0},
 }
 BATAS_BENAR = 3  # poin keputusan minimal agar dianggap BENAR
-
-# ---------- Gaya tampilan halaman intro, simulasi, umpan balik, hasil (hitam putih, bubble abu-abu) ----------
-CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap');
-:root{ --bg:#000000; --surface:#2E2E2E; --surface2:#3D3D3D; --line:#4F4F4F; --text:#FFFFFF; --muted:#D0D0D0; }
-#MainMenu, footer, header[data-testid="stHeader"]{visibility:hidden;height:0;}
-.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"]{background:var(--bg) !important;}
-.block-container{max-width:920px;padding-top:2.5rem;padding-bottom:5rem;}
-html, body, .stMarkdown, p, li, label, span{font-family:'Inter',system-ui,sans-serif;}
-
-/* Hero */
-.chip{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.82rem;margin-bottom:18px;}
-.judul{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(2.6rem,7vw,4.2rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 16px;color:#fff;}
-.sub{font-size:1.1rem;color:var(--muted);max-width:34ch;line-height:1.6;margin-bottom:18px;}
-.meta{font-size:.85rem;color:var(--muted);line-height:1.7;}
-.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
-.tags span{padding:5px 12px;border-radius:8px;border:1px solid var(--line);font-size:.82rem;color:#fff;}
-
-/* Contoh pesan */
-.phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;}
-.phone .who{font-size:.8rem;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px;}
-.phone .who b{display:block;color:#fff;font-weight:500;}
-.bubble-msg{background:var(--surface2);border-radius:4px 16px 16px 16px;padding:14px;font-size:.95rem;line-height:1.7;color:#fff;}
-.flag{background:#fff;color:#000;border-radius:3px;padding:0 4px;}
-.risk{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
-.risk span{font-size:.76rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
-.caption{margin-top:10px;font-size:.78rem;color:var(--muted);text-align:center;}
-
-/* Bagian + bubble */
-.sec{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.8rem;letter-spacing:-.02em;margin:64px 0 18px;color:#fff;}
-.bubble{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;height:100%;}
-.bubble h4{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;margin:0 0 10px;color:#fff !important;}
-.bubble p{font-size:.93rem;color:#E6E6E6 !important;margin:0;line-height:1.7;}
-.bubble .no{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#fff;color:#000 !important;font-weight:700;font-size:.85rem;align-items:center;justify-content:center;margin-bottom:12px;}
-.bubble.kecil{padding:20px;}
-.bubble.kecil p{font-size:.88rem;line-height:1.55;}
-.gap{height:16px;}
-
-/* CTA + form */
-.cta{margin-top:64px;padding:36px;border-radius:24px;background:var(--surface);border:1px solid #fff;}
-.cta h2{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;margin:0 0 8px;color:#fff;}
-.cta p{color:var(--muted);margin:0;}
-div[data-testid="stForm"]{border:0;padding:0;margin-top:14px;background:transparent;}
-div[data-testid="stTextInput"] input{border-radius:12px;padding:.75rem 1rem;}
-div[data-testid="stFormSubmitButton"] button, div[data-testid="stButton"] button{background:#fff;color:#000;border:0;border-radius:12px;font-weight:600;padding:.6rem 1.8rem;}
-div[data-testid="stFormSubmitButton"] button:hover, div[data-testid="stButton"] button:hover{background:#D4D4D4;color:#000;}
-
-/* Halaman simulasi */
-.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:24px;border-bottom:1px solid var(--line);}
-.topbar b{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;color:#fff;}
-.topbar span{font-size:.85rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;}
-[class*="st-key-kotak"]{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;}
-</style>
-"""
-
-
-def bubble(judul, isi, no=None, kecil=False):
-    nomor = f'<div class="no">{no}</div>' if no else ""
-    kelas = "bubble kecil" if kecil else "bubble"
-    return f'<div class="{kelas}">{nomor}<h4>{judul}</h4><p>{isi}</p></div>'
-
-
-def jarak():
-    st.markdown('<div class="gap"></div>', unsafe_allow_html=True)
-
-
-def top_bar():
-    nama = st.session_state.get("nama", "")
-    st.markdown(
-        f'<div class="topbar"><b>Phishing Detective</b><span>{nama}</span></div>',
-        unsafe_allow_html=True,
-    )
-
 
 # ---------- data, state, log ----------
 def load_data():
@@ -127,6 +52,11 @@ def init_state(n):
         st.session_state.order = random.sample(range(n), n)
         st.session_state.results = []
         st.session_state.cur = {}
+    # kalau jumlah soal di scenarios.json berubah (mis. 3 -> 5), susun ulang urutannya
+    if len(st.session_state.get("order", [])) != n:
+        st.session_state.order = random.sample(range(n), n)
+        st.session_state.idx = 0
+        st.session_state.results = []
 
 
 def write_log(sc_id, titik, tindakan, skor, hasil):
@@ -160,136 +90,13 @@ def selesai(sc, poin_keputusan, tindakan_akhir):
         "poin_indikator": cur["skor_ind"],
         "total": poin_keputusan + cur["skor_ind"],
         "benar": poin_keputusan >= BATAS_BENAR,
+        "benar_ind": cur.get("benar", []),
+        "di_login": st.session_state.step == "login",  # tindakan diambil di halaman login palsu
         "salah": cur["salah"],
         "terlewat": cur["terlewat"],
     })
     st.session_state.step = "feedback"
     st.rerun()
-
-
-# ---------- halaman ----------
-def page_email(sc, catalog):
-    top_bar()
-    st.subheader(f"Pesan {st.session_state.idx + 1} dari {len(st.session_state.order)}")
-    with st.container(border=True, key="kotak_pesan"):
-        st.markdown(f"**Dari:** {sc['from']}")
-        st.markdown(f"**Subjek:** {sc['subject']}")
-        st.write(sc["body"])
-        st.code(sc["link_text"], language=None)  # teks biasa, bukan link yang bisa diklik
-
-    dipilih = st.multiselect(
-        "Indikator mencurigakan yang kamu lihat (boleh kosong):",
-        options=list(catalog.keys()),
-        format_func=lambda k: catalog[k]["label"],
-        key=f"ind_{sc['id']}",
-    )
-    aksi = st.radio(
-        "Apa yang akan kamu lakukan?",
-        options=list(EMAIL_LABELS.keys()),
-        format_func=lambda k: EMAIL_LABELS[k],
-        index=None,
-        key=f"aksi_{sc['id']}",
-    )
-    if st.button("Kirim jawaban"):
-        if aksi is None:
-            st.warning("Pilih tindakanmu dulu sebelum mengirim.")
-            return
-        benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
-        poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
-        write_log(sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
-        st.session_state.cur = {
-            "salah": sorted(salah),
-            "terlewat": sorted(terlewat),
-            "skor_ind": skor_ind,
-        }
-        if aksi == "klik_link":
-            st.session_state.step = "login"
-            st.rerun()
-        else:
-            selesai(sc, poin, aksi)
-
-
-def page_login(sc):
-    top_bar()
-    st.warning("Kamu mengklik link di pesan tadi, dan halaman ini terbuka.")
-    with st.container(border=True, key="kotak_login"):
-        st.caption(f"Alamat: {sc['login_url']}")
-        st.markdown(f"### {sc['login_title']}")
-        if sc.get("login_banner"):
-            st.error(sc["login_banner"])
-        # Kolom diisi dummy dan dikunci: tidak ada data asli yang bisa diketik
-        st.text_input("Username", value="user_dummy", disabled=True, key=f"u_{sc['id']}")
-        st.text_input("Password", value="dummy1234", type="password", disabled=True,
-                      key=f"p_{sc['id']}")
-        st.caption("Simulasi: kolom diisi dummy dan dikunci. Jangan masukkan data asli.")
-
-    aksi = st.radio(
-        "Apa yang kamu lakukan di halaman ini?",
-        options=list(LOGIN_LABELS.keys()),
-        format_func=lambda k: LOGIN_LABELS[k],
-        index=None,
-        key=f"login_{sc['id']}",
-    )
-    if st.button("Kirim tindakan"):
-        if aksi is None:
-            st.warning("Pilih tindakanmu dulu.")
-            return
-        poin = LOGIN_POINTS[sc["is_phishing"]][aksi]
-        write_log(sc["id"], "halaman_login", aksi, poin,
-                  "BENAR" if poin >= BATAS_BENAR else "SALAH")
-        selesai(sc, poin, aksi)
-
-
-def page_feedback(sc, catalog):
-    top_bar()
-    r = st.session_state.results[-1]
-    if r["benar"]:
-        st.success("Keputusanmu tepat.")
-    else:
-        st.error("Keputusanmu berisiko atau kurang tepat untuk skenario ini.")
-    st.write(
-        f"Poin keputusan: {r['poin_keputusan']} | Poin indikator: {r['poin_indikator']} "
-        f"| **Total: {r['total']}**"
-    )
-    if r["terlewat"]:
-        st.markdown("**Indikator yang terlewat:**")
-        for k in r["terlewat"]:
-            st.write(f"- {catalog[k]['label']}")
-    if r["salah"]:
-        st.markdown("**Kamu curiga, tapi indikator ini tidak ada di pesan:**")
-        for k in r["salah"]:
-            st.write(f"- {catalog[k]['label']}")
-    st.info(sc["penjelasan"])
-    if st.button("Lanjut"):
-        st.session_state.idx += 1
-        habis = st.session_state.idx >= len(st.session_state.order)
-        st.session_state.step = "end" if habis else "email"
-        st.rerun()
-
-
-def page_end():
-    top_bar()
-    hasil = st.session_state.results
-    n_benar = sum(r["benar"] for r in hasil)
-    persen = round(100 * n_benar / len(hasil))
-    total = sum(r["total"] for r in hasil)
-    if persen >= 80:
-        kategori = "Waspada"
-    elif persen >= 50:
-        kategori = "Setengah waspada"
-    else:
-        kategori = "Berisiko"
-    st.subheader(f"Hasil akhir: {kategori}")
-    st.write(f"Keputusan tepat: {n_benar} dari {len(hasil)} ({persen}%) | Total skor: {total}")
-    st.table([
-        {"Skenario": r["id"], "Jenis": r["jenis"], "Tindakan": r["tindakan"],
-         "Total": r["total"], "Hasil": "Benar" if r["benar"] else "Salah"}
-        for r in hasil
-    ])
-    if st.button("Ulangi dari awal"):
-        for k in list(st.session_state.keys()):
-            del st.session_state[k]
-        st.rerun()
 
 
 # =====================================================================
@@ -393,7 +200,7 @@ CSS_TEMA = """
 
 
 # =====================================================================
-# ANIMASI (gerakan yang selalu jalan + getar kolom nama; tanpa animasi perpindahan halaman)
+# ANIMASI (salinan yang sama juga ada di file terpisah animasi.py)
 # =====================================================================
 CSS_ANIMASI = """
 <style>
@@ -444,8 +251,66 @@ CSS_ANIMASI = """
 .halo {transform-box: fill-box; transform-origin: center; animation: halo 3s ease-in-out infinite;}
 @keyframes sweep {0% {left: -40%} 60%,100% {left: 130%}}
 .phisx-panel::after {content: ""; position: absolute; top: 0; left: -40%; width: 28%; height: 100%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(248,250,252,.08), transparent); transform: skewX(-18deg); animation: sweep 5.5s ease-in-out infinite;}
+
+/* cahaya yang berputar di border pop-up langkah kerja */
+@property --putar {syntax: '<angle>'; initial-value: 0deg; inherits: false;}
+@keyframes putarborder {to {--putar: 360deg;}}
+.stApp .st-key-popup {
+    background: conic-gradient(from var(--putar), rgba(248,250,252,.35) 0deg, rgba(248,250,252,.35) 270deg, #2EE59D 308deg, #38BDF8 338deg, rgba(248,250,252,.35) 360deg);
+    animation: putarborder 4s linear infinite;
+}
+.stApp .st-key-popup::before {
+    content: ""; position: absolute; inset: -1px; border-radius: 27px; z-index: -1; filter: blur(3px); opacity: .45; pointer-events: none;
+    background: conic-gradient(from var(--putar), transparent 0deg, transparent 290deg, rgba(46,229,157,.7) 315deg, rgba(56,189,248,.7) 338deg, transparent 360deg);
+    animation: putarborder 4s linear infinite;
+}
+
+/* kilau hijau tipis yang menyapu bagian atas halaman saat pindah halaman */
+.kilau-atas {position: fixed; top: 0; left: -45%; width: 45%; height: 3px; z-index: 999999; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(46,229,157,.9), #F8FAFC, rgba(46,229,157,.9), transparent);
+    box-shadow: 0 0 14px 2px rgba(46,229,157,.6);}
 </style>
 """
+
+
+def animasi_masuk():
+    """Animasi pergantian halaman (dipakai beranda dan halaman nama).
+
+    Nama @keyframes diberi akhiran nomor navigasi (nav). Nomor ini hanya naik saat pindah
+    halaman, jadi animasi selalu diputar ulang setiap kali halaman dibuka (termasuk START
+    kedua kali dan saat kembali ke beranda), tetapi tidak diputar ulang saat halaman yang
+    sama dimuat ulang, misalnya waktu MASUK ditekan dengan nama kosong.
+    Halaman simulasi sengaja tidak memanggil fungsi ini.
+    """
+    n = st.session_state.nav
+    st.markdown(
+        f"""<style>
+@keyframes kilau{n} {{0% {{left: -45%; opacity: 0}} 10% {{opacity: 1}} 85% {{opacity: 1}} 100% {{left: 105%; opacity: 0}}}}
+@keyframes pudar{n} {{from {{opacity: 0; transform: translateY(-10px)}} to {{opacity: 1; transform: none}}}}
+@keyframes naik{n} {{from {{opacity: 0; transform: translateY(24px)}} to {{opacity: 1; transform: none}}}}
+@keyframes geserkanan{n} {{from {{opacity: 0; transform: translateX(70px)}} to {{opacity: 1; transform: none}}}}
+@keyframes jatuh{n} {{
+0% {{transform: translateY(-115%) rotate(0deg); opacity: 0}}
+12% {{opacity: 1}}
+38% {{transform: translateY(0) rotate(0deg)}}
+52% {{transform: translateY(0) rotate(5deg)}}
+66% {{transform: translateY(0) rotate(-3.5deg)}}
+79% {{transform: translateY(0) rotate(2deg)}}
+90% {{transform: translateY(0) rotate(-0.8deg)}}
+100% {{transform: translateY(0) rotate(0deg); opacity: 1}}
+}}
+.kilau-atas {{animation: kilau{n} 1.3s ease-out .1s 1 both;}}
+.phisx-title, .sub2 {{animation: pudar{n} .9s ease-out both;}}
+.phisx-title.glowtitle {{animation: pudar{n} .9s ease-out both, textshine 4s ease-in-out infinite, titleglow 3s ease-in-out infinite;}}
+.sub2 {{animation-delay: .15s;}}
+.steps {{animation: pudar{n} .7s ease-out both;}}
+.phisx-panel {{animation: naik{n} .8s ease-out .15s both;}}
+.phisx-text, .phisx-note {{animation: pudar{n} .8s ease-out .3s both;}}
+.hang {{animation: jatuh{n} 1.9s cubic-bezier(.3,.7,.4,1) .1s both;}}
+[class*="st-key-kartu_nama"] {{animation: geserkanan{n} .8s cubic-bezier(.2,.8,.3,1) .25s both;}}
+</style><div class="kilau-atas"></div>""",
+        unsafe_allow_html=True,
+    )
 
 
 def getar_kolom_nama():
@@ -465,7 +330,7 @@ def getar_kolom_nama():
 
 
 def pindah_halaman(tujuan):
-    """Ganti halaman (tanpa animasi perpindahan). Memakai st.session_state.step milik app.py."""
+    """Ganti halaman dan naikkan nomor navigasi supaya animasi masuk diputar lagi."""
     st.session_state.step = tujuan
     st.session_state.nav += 1
 
@@ -602,6 +467,7 @@ ILLUSTRATION = """
 
 
 def halaman_utama():
+    animasi_masuk()  # animasi pergantian halaman (lihat animasi.py)
     header(dengan_kode=True)
     st.markdown(
         '<div class="phisx-title glowtitle home">SELAMAT DATANG DI PHISX!<span class="cursor">_</span></div>',
@@ -658,6 +524,8 @@ CSS_NAMA = """
 
 
 def halaman_nama():
+    info_cek_data()
+    animasi_masuk()  # animasi pergantian halaman (lihat animasi.py)
     ss = st.session_state
     header(dengan_kode=False)
     st.markdown(langkah_ke(0), unsafe_allow_html=True)
@@ -729,7 +597,7 @@ def halaman_nama():
 # HALAMAN LANGKAH KERJA (pengganti halaman intro app.py)
 # Simulasi pesan pertama tampil diblur, di atasnya pop-up LANGKAH KERJA.
 # Pemain harus mencentang persetujuan dulu sebelum MULAI SIMULASI.
-# Sengaja TANPA animasi (cahaya berputar di border belum dipasang).
+# Cahaya berputar di border pop-up diatur di animasi.py.
 # =====================================================================
 CSS_LANGKAH = """
 <style>
@@ -765,13 +633,13 @@ CSS_LANGKAH = """
 .st-key-popup_isi [data-testid="stCheckbox"] label > div:not([data-testid]),
 .st-key-popup_isi [data-baseweb="checkbox"] > span:first-child {filter: hue-rotate(150deg) saturate(1.2) brightness(1.15);}
 .st-key-btn_mulai_sim, .st-key-btn_mulai_sim .stButton, .st-key-btn_mulai_sim button {width: 100%;}
-.st-key-btn_mulai_sim button {animation: none !important; background: #2EE59D !important; border: none !important;}
+.st-key-btn_mulai_sim button {background: #2EE59D !important; border: none !important;}
 .st-key-btn_mulai_sim button:hover:not(:disabled) {background: #10B981 !important;}
-.st-key-btn_mulai_sim button::after {display: none;}
+.st-key-btn_mulai_sim button:disabled {animation: none !important;}
+.st-key-btn_mulai_sim button:disabled::after {display: none;}
 .st-key-btn_mulai_sim button:disabled {background: #1E293B !important; border: 1px dashed #334155 !important; cursor: not-allowed;}
 .st-key-btn_mulai_sim button:disabled * {color: #475569 !important;}
 .pop-hint {text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #94A3B8; margin-top: -4px;}
-.glowtitle.pop-judul {animation: none !important;}
 </style>
 """
 
@@ -795,15 +663,21 @@ LANGKAH_HTML = (
 
 
 def pratinjau_pesan(sc):
-    """Tampilan pesan pertama (hanya gambar, tanpa tombol) untuk latar yang diblur."""
-    e = html.escape
-    return (
-        f'<div class="topbar"><b>Phishing Detective</b><span>{e(st.session_state.get("nama", ""))}</span></div>'
-        f'<h3 style="color:#F8FAFC">Pesan 1 dari {len(st.session_state.order)}</h3>'
-        f'<div style="background:#131C31;border:1px solid #293548;border-radius:20px;padding:20px;color:#CBD5E1">'
-        f'<p><b>Dari:</b> {e(sc["from"])}</p><p><b>Subjek:</b> {e(sc["subject"])}</p>'
-        f'<p>{e(sc["body"])}</p><p style="font-family:monospace">{e(sc["link_text"])}</p></div>'
-    )
+    """Pesan pertama (hanya gambar, tanpa tombol) untuk latar yang diblur di belakang pop-up."""
+    return panel_pesan(sc)
+
+
+def info_cek_data():
+    """SEMENTARA untuk cek: menampilkan file skenario yang dibaca dan jumlah soalnya. Hapus kalau sudah beres."""
+    try:
+        d = json.load(open(DATA_FILE, encoding="utf-8"))
+        ids = ", ".join(x.get("id", "?") for x in d.get("skenario", []))
+        n = len(d.get("skenario", []))
+    except Exception as e:
+        ids, n = f"gagal dibaca: {e}", 0
+    st.markdown(
+        f'<div style="font-family:JetBrains Mono,monospace;font-size:12px;color:#FBBF24;text-align:center;'
+        f'margin:6px 0 14px">CEK DATA · {DATA_FILE} · {n} soal ({ids})</div>', unsafe_allow_html=True)
 
 
 def halaman_langkahkerja(sc):
@@ -825,6 +699,420 @@ def halaman_langkahkerja(sc):
                             unsafe_allow_html=True)
 
 
+# =====================================================================
+# HALAMAN SIMULASI, LOGIN PALSU, UMPAN BALIK, HASIL AKHIR (tema baru)
+# ID card diam di kiri (posisi sama dengan halaman nama, tanpa animasi jatuh),
+# isi di kanan. Teks pesan simulasi putih neon supaya mudah dibaca.
+# =====================================================================
+CSS_SIM = """
+<style>
+/* judul halaman simulasi sedikit lebih kecil */
+.sim-title {font-size: clamp(26px, 2.6vw, 36px); margin-bottom: 26px;}
+
+/* progres di ID card */
+.prog {width: 100%;}
+.prog .t {display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; color: #94A3B8; margin-bottom: 6px;}
+.prog .bar {height: 6px; border-radius: 6px; background: #1E293B; overflow: hidden;}
+.prog .bar i {display: block; height: 100%; background: linear-gradient(90deg, #2EE59D, #38BDF8);}
+
+/* panel umum: tabel tanpa garis bawaan Streamlit */
+.spanel, .fake, .warn {font-family: 'Plus Jakarta Sans', sans-serif;}
+.spanel table, .spanel tr, .spanel th, .spanel td {border: 0 !important; background: transparent !important;}
+.msg td, .hs td {border-bottom: 1px solid #293548 !important;}
+.msg tr:last-child td, .hs tr:last-child td {border-bottom: 0 !important;}
+.hs td {font-family: 'Plus Jakarta Sans', sans-serif;}
+.st-key-drop [data-testid="stMarkdownContainer"] {margin-bottom: 2px;}
+/* panel umum */
+.spanel {background: #131C31; border: 1px solid #293548; border-radius: 20px; padding: 20px 22px; margin-bottom: 14px;}
+.slbl {font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .12em; color: #94A3B8; margin: 0 0 10px;}
+
+/* pesan simulasi: teks putih neon */
+.msg {width: 100%; border-collapse: collapse;}
+.msg td {padding: 10px 8px; border-bottom: 1px solid #293548; vertical-align: top;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15.5px; line-height: 1.6; color: #F8FAFC;
+    text-shadow: 0 0 6px rgba(248,250,252,.45), 0 0 14px rgba(248,250,252,.15);}
+.msg tr:last-child td {border-bottom: 0;}
+.msg td.k {width: 92px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: #94A3B8; text-shadow: none;}
+.msg .link {font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #7DD3FC; text-shadow: 0 0 8px rgba(56,189,248,.55); word-break: break-all;}
+.att {display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 10px; background: #0B1120; border: 1px solid #293548;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F8FAFC;}
+
+/* ---- panel indikator dengan panah ---- */
+.st-key-indbox {position: relative; gap: 8px !important; margin-bottom: 6px;}
+.st-key-drop {position: absolute !important; left: 0; right: 0; bottom: calc(100% - 1px); z-index: 50;
+    background: #131C31; border: 1px solid #38BDF8; border-bottom: 1px solid #293548; border-radius: 18px 18px 0 0;
+    padding: 18px 20px 16px; gap: 8px !important; box-shadow: 0 -24px 60px rgba(0,0,0,.65), 0 0 24px rgba(56,189,248,.15);}
+.st-key-drop .slbl {margin: 0;}
+.st-key-pool, .st-key-pilih_drop, .st-key-pilih_bawah {flex-direction: row !important; flex-wrap: wrap; gap: 8px !important;}
+.st-key-pool [data-testid="stElementContainer"], .st-key-pilih_drop [data-testid="stElementContainer"],
+.st-key-pilih_bawah [data-testid="stElementContainer"] {width: auto !important; flex: none;}
+.st-key-pool [data-testid="stElementContainer"]:has(.stButton), .st-key-pilih_drop [data-testid="stElementContainer"]:has(.stButton),
+.st-key-pilih_bawah [data-testid="stElementContainer"]:has(.stButton) {width: auto !important;}
+.kosong-pilih {font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: #64748B;}
+
+/* pil indikator (satu warna, tanpa petunjuk) */
+[class*="st-key-pil_"] .stButton > button, [class*="st-key-del_"] .stButton > button {
+    min-width: 0 !important; min-height: 0 !important; padding: 8px 14px !important; border-radius: 999px !important;
+    background: rgba(56,189,248,.07) !important; border: 1px solid rgba(148,163,184,.55) !important; box-shadow: none !important; animation: none !important;}
+[class*="st-key-del_"] .stButton > button {background: rgba(56,189,248,.12) !important; border-color: rgba(56,189,248,.6) !important;}
+[class*="st-key-pil_"] .stButton > button::after, [class*="st-key-del_"] .stButton > button::after {display: none;}
+[class*="st-key-pil_"] .stButton > button *, [class*="st-key-del_"] .stButton > button * {
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; color: #E2E8F0 !important;}
+[class*="st-key-pil_"] .stButton > button:hover {border-color: #38BDF8 !important; background: rgba(56,189,248,.16) !important;}
+[class*="st-key-del_"] .stButton > button:hover {border-color: #F87171 !important;}
+
+/* bar "PILIH INDIKATOR" + panah */
+.st-key-btn_panah, .st-key-btn_panah .stButton, .st-key-btn_panah button {width: 100%;}
+.st-key-btn_panah .stButton > button {min-height: 58px !important; padding: 0 20px !important; justify-content: space-between;
+    background: #131C31 !important; border: 1px solid #293548 !important; border-radius: 16px !important; box-shadow: none !important; animation: none !important;}
+.st-key-btn_panah .stButton > button::after {display: none;}
+.st-key-btn_panah .stButton > button * {font-family: 'JetBrains Mono', monospace !important; font-size: 13px !important; letter-spacing: .12em !important; color: #F8FAFC !important;}
+.st-key-btn_panah .stButton > button:hover {border-color: #38BDF8 !important;}
+.st-key-indbox.buka .st-key-btn_panah .stButton > button, .panah-buka .stButton > button {border-color: #38BDF8 !important; border-radius: 0 0 16px 16px !important;}
+
+/* pilihan tindakan: kotak 2 x 2 */
+.st-key-tindakan {background: #131C31; border: 1px solid #293548; border-radius: 20px; padding: 18px 22px 20px;}
+.st-key-tindakan [role="radiogroup"] {display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px;}
+.st-key-tindakan [role="radiogroup"] label {margin: 0; padding: 12px 14px; border-radius: 12px; background: #0B1120; border: 1px solid #293548;}
+.st-key-tindakan [role="radiogroup"] label:has(input:checked) {border-color: #38BDF8; box-shadow: 0 0 12px rgba(56,189,248,.25);}
+.st-key-tindakan [role="radiogroup"] p {font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 14.5px !important; font-weight: 600; color: #F8FAFC !important;}
+.st-key-tindakan [data-testid="stWidgetLabel"] p {font-family: 'JetBrains Mono', monospace !important; font-size: 12px !important; letter-spacing: .12em; color: #94A3B8 !important; font-weight: 500;}
+
+.st-key-btn_kirim, .st-key-btn_kirim .stButton, .st-key-btn_kirim button,
+.st-key-btn_lanjut, .st-key-btn_lanjut .stButton, .st-key-btn_lanjut button,
+.st-key-btn_agen, .st-key-btn_agen .stButton, .st-key-btn_agen button,
+.st-key-btn_ulang, .st-key-btn_ulang .stButton, .st-key-btn_ulang button {width: 100%;}
+.st-key-btn_ulang .stButton > button {background: none !important; border: 1px solid #38BDF8 !important; box-shadow: none !important; animation: none !important;}
+.st-key-btn_ulang .stButton > button::after {display: none;}
+.st-key-btn_ulang .stButton > button * {color: #38BDF8 !important;}
+.sim-err {font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 14px; color: #F87171; text-align: center;}
+
+/* halaman login palsu */
+.fake {background: #F8FAFC; border-radius: 16px; overflow: hidden; margin-bottom: 14px;}
+.fake .url {display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #334155;}
+.fake .isi {padding: 22px 26px;}
+.fake h3 {margin: 0 0 12px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; color: #0F172A;}
+.fake .ban {padding: 10px 12px; border-radius: 10px; background: #FEE2E2; color: #B91C1C; font-size: 14px; font-weight: 600; margin-bottom: 12px;}
+.fake .inp {padding: 11px 12px; border-radius: 10px; border: 1px solid #CBD5E1; background: #F1F5F9; color: #64748B; font-size: 14px; margin-bottom: 10px;}
+.fake .btn {padding: 11px; border-radius: 10px; background: #1D4ED8; color: #fff; text-align: center; font-weight: 700; font-size: 14px;}
+.warn {padding: 12px 14px; border-radius: 12px; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.5); color: #FDE68A; font-size: 14px; margin-bottom: 14px;}
+
+/* umpan balik */
+.verdict {font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 26px; margin: 0 0 12px;}
+.stats {display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 8px;}
+.stats div {background: #0B1120; border: 1px solid #293548; border-radius: 14px; padding: 12px;}
+.stats b {display: block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .1em; color: #94A3B8; margin-bottom: 6px; font-weight: 500;}
+.stats span {font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: #F8FAFC;}
+.grp {margin: 14px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em;}
+.chips {display: flex; flex-wrap: wrap; gap: 8px;}
+.chip {font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px;}
+.chip.ok {color: #BBF7D0; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.7);}
+.chip.bad {color: #FECACA; background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.75);}
+.chip.miss {color: #FDE68A; background: rgba(251,191,36,.10); border: 1px dashed rgba(251,191,36,.8);}
+.tidak {font-size: 13px; color: #64748B;}
+.pj {margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #0B1120; border: 1px solid #293548; font-size: 14.5px; line-height: 1.65; color: #E2E8F0;}
+
+/* hasil akhir */
+.kat {font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(36px, 4.4vw, 54px); margin: 2px 0 6px;}
+.ring {color: #CBD5E1; font-size: 15px;}
+.ring b {color: #F8FAFC;}
+.meter {display: flex; gap: 8px; margin: 12px 0 6px;}
+.meter i {flex: 1; height: 10px; border-radius: 6px;}
+.meter i.on {background: #2EE59D; box-shadow: 0 0 10px rgba(46,229,157,.6);}
+.meter i.off {background: #F87171;}
+.ket {font-size: 12px; color: #94A3B8;}
+.hs {width: 100%; border-collapse: collapse;}
+.hs td {padding: 9px 6px; border-bottom: 1px solid #293548; font-size: 13.5px; color: #E2E8F0; vertical-align: top;}
+.hs tr:first-child td {font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .08em; color: #94A3B8;}
+.hs tr:last-child td {border-bottom: 0;}
+.okt {color: #34D399; font-weight: 700;} .badt {color: #F87171; font-weight: 700;}
+.tips {margin: 0; padding-left: 18px;} .tips li {margin: 5px 0; color: #E2E8F0; font-size: 14.5px;}
+
+/* ===== REVISI v2: kotak lebih lebar, grid rapi ===== */
+.st-key-tindakan [data-testid="stElementContainer"]:has(.stRadio), .st-key-tindakan .stRadio, .st-key-tindakan [role="radiogroup"] {width: 100% !important; max-width: none !important;}
+.st-key-tindakan [role="radiogroup"] > label {flex: none !important; max-width: none !important;}
+[class*="st-key-pil_"] .stButton > button > div, [class*="st-key-del_"] .stButton > button > div,
+[class*="st-key-pil_"] [data-testid="stMarkdownContainer"], [class*="st-key-del_"] [data-testid="stMarkdownContainer"] {justify-content: flex-start !important; text-align: left !important; width: 100%;}
+.block-container {max-width: 1320px !important;}
+.st-key-pool, .st-key-pilih_drop, .st-key-pilih_bawah {display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important;}
+.st-key-pool [data-testid="stElementContainer"], .st-key-pilih_drop [data-testid="stElementContainer"],
+.st-key-pilih_bawah [data-testid="stElementContainer"] {width: 100% !important;}
+.st-key-pool .stButton, .st-key-pool .stButton > button, .st-key-pilih_drop .stButton, .st-key-pilih_drop .stButton > button,
+.st-key-pilih_bawah .stButton, .st-key-pilih_bawah .stButton > button {width: 100% !important; height: 100% !important;}
+[class*="st-key-pil_"] .stButton > button, [class*="st-key-del_"] .stButton > button {
+    min-height: 48px !important; border-radius: 12px !important; justify-content: flex-start !important; text-align: left !important; padding: 10px 16px !important;}
+[class*="st-key-pil_"] .stButton > button p, [class*="st-key-del_"] .stButton > button p {text-align: left !important;}
+.st-key-pool [data-testid="stElementContainer"]:has(.kosong-pilih), .st-key-pilih_drop [data-testid="stElementContainer"]:has(.kosong-pilih),
+.st-key-pilih_bawah [data-testid="stElementContainer"]:has(.kosong-pilih) {grid-column: 1 / -1;}
+.st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr 1fr !important; grid-auto-rows: 1fr; gap: 12px !important;}
+.st-key-tindakan [role="radiogroup"] label {width: 100% !important; height: 100%; min-height: 56px; box-sizing: border-box; display: flex !important; align-items: center; padding: 12px 16px !important;}
+</style>
+"""
+
+
+def kartu_agen(selesai_semua=False):
+    """ID card di halaman simulasi: diam (tanpa animasi jatuh), dengan progres."""
+    ss = st.session_state
+    n = len(ss.order)
+    k = n if selesai_semua else min(ss.idx + 1, n)
+    status = "Tugas selesai" if selesai_semua else "Sedang bertugas"
+    return (
+        f'<div class="hang">{HOOK}<div class="idcard">'
+        f'<span class="idtitle">PHISX AGENT</span><div class="avatar">{AVATAR}</div>'
+        f'<span class="idname">{html.escape(ss.nama.upper())}</span>'
+        f'<span class="idstat ok"><span class="dot hijau"></span>{status}</span>'
+        f'<div class="idrow"><span class="l">ID SESI</span><span class="v">{html.escape(ss.sid.upper())}</span></div>'
+        f'<div class="prog"><div class="t"><span>PROGRES</span><span>{k} / {n}</span></div>'
+        f'<div class="bar"><i style="width:{round(100 * k / n)}%"></i></div></div></div></div>'
+    )
+
+
+def panel_pesan(sc):
+    """Pesan simulasi dalam tabel; teks putih neon."""
+    e = html.escape
+    baris = (
+        f'<tr><td class="k">DARI</td><td>{e(sc["from"])}</td></tr>'
+        f'<tr><td class="k">SUBJEK</td><td>{e(sc["subject"])}</td></tr>'
+        f'<tr><td class="k">ISI</td><td>{e(sc["body"]).replace(chr(10), "<br>")}</td></tr>'
+    )
+    if sc.get("attachment"):
+        baris += f'<tr><td class="k">LAMPIRAN</td><td><span class="att">📎 {e(sc["attachment"])}</span></td></tr>'
+    if sc.get("link_text"):
+        baris += f'<tr><td class="k">LINK</td><td><span class="link">{e(sc["link_text"])}</span></td></tr>'
+    return f'<div class="spanel"><div class="slbl">PESAN SIMULASI</div><table class="msg">{baris}</table></div>'
+
+
+def kerangka(judul, aktif=2, selesai_semua=False):
+    """Header, penanda langkah, judul, lalu dua kolom (sama seperti halaman nama). Mengembalikan kolom kanan."""
+    header()
+    st.markdown(langkah_ke(aktif) + f'<div class="phisx-title glowtitle sim-title">{judul}</div>', unsafe_allow_html=True)
+    kiri, kanan = st.columns([1, 1.9], gap="large", vertical_alignment="top")
+    with kiri:
+        st.markdown(kartu_agen(selesai_semua), unsafe_allow_html=True)
+    return kanan
+
+
+def panel_indikator(sc, catalog):
+    """Bar PILIH INDIKATOR dengan panah. Saat dibuka, panel naik menimpa pesan di atasnya.
+    Indikator yang diklik pindah ke daftar pilihan; klik lagi (✕) untuk mengembalikannya."""
+    ss = st.session_state
+    kunci = f"pilih_{sc['id']}"
+    ss.setdefault(kunci, [])
+    ss.setdefault(f"buka_{sc['id']}", False)
+    pilih = ss[kunci]
+    buka = ss[f"buka_{sc['id']}"]
+
+    if buka:
+        # bar menyatu dengan panel yang terbuka di atasnya
+        st.markdown('<style>.st-key-btn_panah .stButton > button {border-color: #38BDF8 !important; border-radius: 0 0 16px 16px !important;}</style>',
+                    unsafe_allow_html=True)
+    with st.container(key="indbox"):
+        if buka:
+            with st.container(key="drop"):
+                st.markdown('<div class="slbl">KLIK INDIKATOR YANG KAMU TEMUKAN</div>', unsafe_allow_html=True)
+                with st.container(key="pool"):
+                    for k in catalog:
+                        if k not in pilih and st.button(catalog[k]["label"], key=f"pil_{sc['id']}_{k}"):
+                            pilih.append(k)
+                            st.rerun()
+                st.markdown(f'<div class="slbl" style="margin-top:8px">INDIKATOR PILIHANMU ({len(pilih)})</div>', unsafe_allow_html=True)
+                with st.container(key="pilih_drop"):
+                    if not pilih:
+                        st.markdown('<span class="kosong-pilih">Belum ada yang dipilih.</span>', unsafe_allow_html=True)
+                    for k in list(pilih):
+                        if st.button(f"{catalog[k]['label']}  ✕", key=f"del_{sc['id']}_{k}"):
+                            pilih.remove(k)
+                            st.rerun()
+        panah = "▲" if buka else "▼"
+        if st.button(f"PILIH INDIKATOR · {len(pilih)} DIPILIH   {panah}", key="btn_panah"):
+            ss[f"buka_{sc['id']}"] = not buka
+            st.rerun()
+        if not buka and pilih:
+            with st.container(key="pilih_bawah"):
+                for k in list(pilih):
+                    if st.button(f"{catalog[k]['label']}  ✕", key=f"del_{sc['id']}_{k}"):
+                        pilih.remove(k)
+                        st.rerun()
+    return pilih
+
+
+def halaman_simulasi(sc, catalog):
+    ss = st.session_state
+    kanan = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
+    with kanan:
+        st.markdown(panel_pesan(sc), unsafe_allow_html=True)
+        dipilih = panel_indikator(sc, catalog)
+        with st.container(key="tindakan"):
+            aksi = st.radio(
+                "APA YANG AKAN KAMU LAKUKAN?",
+                options=list(EMAIL_LABELS.keys()),
+                format_func=lambda k: EMAIL_LABELS[k],
+                index=None,
+                key=f"aksi_{sc['id']}",
+            )
+        if st.button("KIRIM JAWABAN", key="btn_kirim"):
+            if aksi is None:
+                ss.sim_error = True
+                st.rerun()
+            ss.sim_error = False
+            benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
+            poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
+            write_log(sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+            ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
+            if aksi == "klik_link":
+                ss.step = "login"
+                st.rerun()
+            else:
+                selesai(sc, poin, aksi)
+        if ss.get("sim_error"):
+            st.markdown('<div class="sim-err">Pilih tindakanmu dulu sebelum mengirim.</div>', unsafe_allow_html=True)
+
+
+def halaman_login_palsu(sc):
+    ss = st.session_state
+    kanan = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
+    e = html.escape
+    with kanan:
+        banner = f'<div class="ban">{e(sc["login_banner"])}</div>' if sc.get("login_banner") else ""
+        st.markdown(
+            '<div class="warn">Kamu mengklik link di pesan tadi, dan halaman ini terbuka.</div>'
+            f'<div class="fake"><div class="url">🔒 {e(sc["login_url"])}</div><div class="isi">'
+            f'<h3>{e(sc["login_title"])}</h3>{banner}'
+            '<div class="inp">user_dummy</div><div class="inp">••••••••</div><div class="btn">Masuk</div>'
+            '<div style="font-size:12px;color:#64748B;margin-top:10px">Simulasi: kolom diisi dummy dan dikunci. Jangan masukkan data asli.</div>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+        with st.container(key="tindakan"):
+            aksi = st.radio(
+                "APA YANG KAMU LAKUKAN DI HALAMAN INI?",
+                options=list(LOGIN_LABELS.keys()),
+                format_func=lambda k: LOGIN_LABELS[k],
+                index=None,
+                key=f"login_{sc['id']}",
+            )
+        if st.button("KIRIM TINDAKAN", key="btn_kirim"):
+            if aksi is None:
+                ss.sim_error = True
+                st.rerun()
+            ss.sim_error = False
+            poin = LOGIN_POINTS[sc["is_phishing"]][aksi]
+            write_log(sc["id"], "halaman_login", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+            selesai(sc, poin, aksi)
+        if ss.get("sim_error"):
+            st.markdown('<div class="sim-err">Pilih tindakanmu dulu.</div>', unsafe_allow_html=True)
+
+
+def label_tindakan(r):
+    if r.get("di_login"):
+        return "Klik link → " + LOGIN_LABELS[r["tindakan"]]
+    return EMAIL_LABELS[r["tindakan"]]
+
+
+def halaman_umpan_balik(sc, catalog):
+    ss = st.session_state
+    r = ss.results[-1]
+    kanan = kerangka("UMPAN BALIK")
+    e = html.escape
+
+    def grup(judul, warna, keys, kelas, tanda):
+        isi = "".join(f'<span class="chip {kelas}">{e(catalog[k]["label"])} {tanda}</span>' for k in keys)
+        return f'<div class="grp" style="color:{warna}">{judul} ({len(keys)})</div><div class="chips">{isi or "<span class=tidak>Tidak ada</span>"}</div>'
+
+    with kanan:
+        jenis = "INI PHISHING" if sc["is_phishing"] else "INI PESAN ASLI"
+        warna = "#2EE59D" if r["benar"] else "#F87171"
+        st.markdown(
+            f'<div class="spanel"><div class="slbl">UMPAN BALIK PESAN {ss.idx + 1}</div>'
+            f'<div class="verdict" style="color:{warna}">{"TEPAT!" if r["benar"] else "KURANG TEPAT!"} {jenis}</div>'
+            f'<div class="stats"><div><b>TINDAKANMU</b><span style="font-size:14px">{e(label_tindakan(r))}</span></div>'
+            f'<div><b>POIN KEPUTUSAN</b><span>{r["poin_keputusan"]}</span></div>'
+            f'<div><b>POIN INDIKATOR</b><span>{r["poin_indikator"]}</span></div>'
+            f'<div><b>TOTAL</b><span style="color:#2EE59D">{r["total"]}</span></div></div>'
+            + grup("✓ BENAR KAMU PILIH", "#34D399", r["benar_ind"], "ok", "✓")
+            + grup("✕ SALAH PILIH (TIDAK ADA DI PESAN)", "#F87171", r["salah"], "bad", "✕")
+            + grup("! TERLEWAT", "#FBBF24", r["terlewat"], "miss", "!")
+            + f'<div class="pj"><b style="color:#F8FAFC">Penjelasan:</b> {e(sc["penjelasan"])}</div></div>',
+            unsafe_allow_html=True,
+        )
+        habis = ss.idx + 1 >= len(ss.order)
+        if st.button("LIHAT HASIL AKHIR" if habis else "PESAN BERIKUTNYA", key="btn_lanjut"):
+            ss.idx += 1
+            ss.step = "end" if habis else "email"
+            st.rerun()
+
+
+def skor_maks(sc, catalog):
+    return (5 if sc["is_phishing"] else 3) + sum(catalog[k]["bobot"] for k in sc["indicators"])
+
+
+def halaman_hasil(skenario, catalog):
+    ss = st.session_state
+    hasil = ss.results
+    n_benar = sum(r["benar"] for r in hasil)
+    persen = round(100 * n_benar / len(hasil))
+    total = sum(r["total"] for r in hasil)
+    per_id = {s["id"]: s for s in skenario}
+    maks = sum(skor_maks(per_id[r["id"]], catalog) for r in hasil)
+    if persen >= 80:
+        kategori, warna = "WASPADA", "#2EE59D"
+    elif persen >= 50:
+        kategori, warna = "SETENGAH WASPADA", "#FBBF24"
+    else:
+        kategori, warna = "BERISIKO", "#F87171"
+    e = html.escape
+
+    kanan = kerangka("HASIL AKHIR", aktif=3, selesai_semua=True)
+    with kanan:
+        meter = "".join(f'<i class="{"on" if r["benar"] else "off"}"></i>' for r in hasil)
+        baris = "".join(
+            f'<tr><td>{r["id"]}</td><td>{e(per_id[r["id"]]["subject"])}</td>'
+            f'<td>{"Phishing" if r["jenis"] == "phishing" else "Asli"}</td><td>{e(label_tindakan(r))}</td>'
+            f'<td><b style="color:#F8FAFC">{r["total"]}</b> / {skor_maks(per_id[r["id"]], catalog)}</td>'
+            f'<td class="{"okt" if r["benar"] else "badt"}">{"✓ Benar" if r["benar"] else "✕ Salah"}</td></tr>'
+            for r in hasil
+        )
+        # saran latihan dihitung dari jawaban pemain
+        hitung = {}
+        for r in hasil:
+            for k in r["terlewat"]:
+                hitung[k] = hitung.get(k, 0) + 1
+        sering = sorted(hitung, key=lambda k: -hitung[k])[:2]
+        tips = []
+        if any(not r["benar"] and r["jenis"] == "sah" for r in hasil):
+            tips.append("Kamu salah menilai <b>pesan asli</b>. Pesan dengan domain resmi yang tidak meminta data biasanya aman dibuka.")
+        if any(r.get("di_login") and r["tindakan"] == "masuk" and r["jenis"] == "phishing" for r in hasil):
+            tips.append("Kamu menekan <b>Masuk</b> di halaman login palsu. Selalu cek alamat URL sebelum mengisi apa pun.")
+        if sering:
+            tips.append("Indikator yang paling sering terlewat: " + " dan ".join(f"<b>{e(catalog[k]['label'])}</b>" for k in sering) + ".")
+        if not tips:
+            tips.append("Kerja bagus! Tetap biasakan mengecek domain dan tidak memberi data lewat link di pesan.")
+        st.markdown(
+            f'<div class="spanel"><div class="slbl">KATEGORI AKHIR</div>'
+            f'<div class="kat" style="color:{warna};filter:drop-shadow(0 0 14px {warna}88)">{kategori}</div>'
+            f'<div class="ring">Keputusan tepat <b>{n_benar} dari {len(hasil)}</b> ({persen}%) · Total skor <b>{total} dari {maks}</b></div>'
+            f'<div class="meter">{meter}</div><div class="ket">4–5 benar: Waspada · 3 benar: Setengah waspada · 0–2 benar: Berisiko</div></div>'
+            f'<div class="spanel"><div class="slbl">RINCIAN PER PESAN</div><table class="hs">'
+            f'<tr><td>SOAL</td><td>PESAN</td><td>JENIS</td><td>TINDAKAN</td><td>TOTAL</td><td>HASIL</td></tr>{baris}</table></div>'
+            f'<div class="spanel"><div class="slbl">YANG PERLU KAMU LATIH</div><ul class="tips">'
+            + "".join(f"<li>{t}</li>" for t in tips) + "</ul></div>",
+            unsafe_allow_html=True,
+        )
+        if st.button("AGEN BERIKUTNYA", key="btn_agen"):
+            # kosongkan nama dan ID untuk penguji berikutnya
+            for k in list(ss.keys()):
+                del ss[k]
+            st.rerun()
+        if st.button("ULANGI SIMULASI", key="btn_ulang"):
+            # pemain yang sama: nama tetap, ID sesi baru, urutan soal diacak ulang
+            nama = ss.nama
+            for k in list(ss.keys()):
+                del ss[k]
+            init_state(len(skenario))
+            ss.nama, ss.nama_ok, ss.step = nama, True, "email"
+            st.rerun()
+
+
 # ---------- program utama ----------
 def main():
     st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="🎣", layout="wide")
@@ -832,7 +1120,7 @@ def main():
     catalog = data["indikator"]
     skenario = data["skenario"]
     init_state(len(skenario))
-    for k, v in {"nama": "", "nama_ok": False, "nama_error": False, "nav": 0, "err_n": 0}.items():
+    for k, v in {"nama": "", "nama_ok": False, "nama_error": False, "nav": 0, "err_n": 0, "sim_error": False}.items():
         st.session_state.setdefault(k, v)
 
     step = st.session_state.step
@@ -845,24 +1133,21 @@ def main():
             halaman_nama()
         return
 
-    # halaman berikutnya tetap memakai tampilan lama
-    # (layout "wide" memberi padding samping lebih besar; dikembalikan ke 1rem supaya lebarnya sama seperti dulu)
-    st.markdown(CSS + "<style>.block-container{padding-left:1rem !important;padding-right:1rem !important;}</style>",
-                unsafe_allow_html=True)
+    # langkah kerja, simulasi, login palsu, umpan balik, hasil: tema baru tanpa animasi masuk
     if step in ("langkah", "intro"):
-        # halaman intro lama diganti pop-up langkah kerja (tema baru, tanpa animasi)
-        st.markdown(CSS_TEMA + CSS_LANGKAH, unsafe_allow_html=True)
+        st.markdown(CSS_TEMA + CSS_SIM + CSS_LANGKAH + CSS_ANIMASI, unsafe_allow_html=True)
         halaman_langkahkerja(skenario[st.session_state.order[0]])
-    elif step == "end":
-        page_end()
+        return
+    st.markdown(CSS_TEMA + CSS_ANIMASI + CSS_SIM, unsafe_allow_html=True)
+    if step == "end":
+        halaman_hasil(skenario, catalog)
     else:
         sc = skenario[st.session_state.order[st.session_state.idx]]
         if step == "email":
-            page_email(sc, catalog)
+            halaman_simulasi(sc, catalog)
         elif step == "login":
-            page_login(sc)
+            halaman_login_palsu(sc)
         elif step == "feedback":
-            page_feedback(sc, catalog)
-
+            halaman_umpan_balik(sc, catalog)
 
 main()
