@@ -1,10 +1,3 @@
-"""Draft halaman langkah kerja PhisX (file terpisah, bisa dijalankan sendiri).
-
-Jalankan:  streamlit run draft/halaman_langkahkerja.py
-Isinya sama dengan pop-up langkah kerja di app.py: pesan pertama tampil diblur,
-di atasnya pop-up LANGKAH KERJA, dan tombol MULAI SIMULASI baru aktif setelah dicentang.
-Tanpa animasi. Di app.py tombol itu lanjut ke halaman email.
-"""
 import html
 import json
 from pathlib import Path
