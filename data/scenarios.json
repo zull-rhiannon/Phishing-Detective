@@ -3,7 +3,7 @@
     "domain_beda": {"label": "Domain link tidak cocok dengan pengirim", "bobot": 3},
     "minta_kredensial": {"label": "Meminta login/data sensitif lewat pesan", "bobot": 3},
     "url_pendek": {"label": "URL pendek menyamarkan tujuan tautan", "bobot": 3},
-    "lampiran_berbahaya": {"label": "Lampiran file berbahaya (.apk, .exe, .scr, .zip mencurigakan)", "bobot": 3},
+    "lampiran_berbahaya": {"label": "Lampiran file berbahaya (.apk, .exe, .zip mencurigakan)", "bobot": 3},
     "mendesak": {"label": "Nada mendesak / ancaman waktu", "bobot": 2},
     "tawaran_tak_wajar": {"label": "Tawaran terlalu bagus untuk jadi nyata", "bobot": 2},
     "catut_nama": {"label": "Mengatasnamakan layanan populer / pengirim tidak dikenal", "bobot": 2},
