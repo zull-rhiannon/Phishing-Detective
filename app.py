@@ -69,7 +69,7 @@ def write_log(sc_id, titik, tindakan, skor, hasil):
         f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
 
 
-# ---------- logika scoring ----------
+# logika atau aturan scoring
 def hitung_indikator(sc, catalog, dipilih):
     ada = set(sc["indicators"])
     dipilih = set(dipilih)
@@ -98,11 +98,8 @@ def selesai(sc, poin_keputusan, tindakan_akhir):
     st.session_state.step = "feedback"
     st.rerun()
 
+# Revisian tampilan dari halaman utama dan halaman nama ,Berisi hiasan untuk halaman tersebut 
 
-# =====================================================================
-# TAMPILAN BARU: BERANDA DAN HALAMAN NAMA (dari gabungan_utama_nama.py)
-# TEMA (font, warna, latar, header, tombol, ID card) - tanpa gerakan
-# =====================================================================
 CSS_TEMA = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800;900&display=swap');
@@ -590,15 +587,8 @@ def halaman_nama():
                 ss.nama_error = False
                 st.rerun()
 
+# Halaman pada Langkah kerja
 
-
-
-# =====================================================================
-# HALAMAN LANGKAH KERJA (pengganti halaman intro app.py)
-# Simulasi pesan pertama tampil diblur, di atasnya pop-up LANGKAH KERJA.
-# Pemain harus mencentang persetujuan dulu sebelum MULAI SIMULASI.
-# Cahaya berputar di border pop-up diatur di animasi.py.
-# =====================================================================
 CSS_LANGKAH = """
 <style>
 /* simulasi di belakang pop-up */
@@ -675,9 +665,6 @@ def info_cek_data():
         n = len(d.get("skenario", []))
     except Exception as e:
         ids, n = f"gagal dibaca: {e}", 0
-    st.markdown(
-        f'<div style="font-family:JetBrains Mono,monospace;font-size:12px;color:#FBBF24;text-align:center;'
-        f'margin:6px 0 14px">CEK DATA · {DATA_FILE} · {n} soal ({ids})</div>', unsafe_allow_html=True)
 
 
 def halaman_langkahkerja(sc):
