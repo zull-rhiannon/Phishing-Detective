@@ -9,7 +9,7 @@ import streamlit as st
 
 BASE = Path(__file__).parent
 DATA_FILE = BASE / "data" / "scenarios.json"
-LOG_FILE = BASE / "logs" / "results.log"
+LOG_FILE = BASE / "logs" / "hasil.csv"
 
 EMAIL_LABELS = {
     "abaikan": "Abaikan pesan",
@@ -60,11 +60,18 @@ def init_state(n):
 
 
 def write_log(sc_id, titik, tindakan, skor, hasil):
-    LOG_FILE.parent.mkdir(exist_ok=True)
-    baru = not LOG_FILE.exists()
-    with open(LOG_FILE, "a", encoding="utf-8") as f:
-        if baru:
-            f.write("waktu,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
+    try:
+        LOG_FILE.parent.mkdir(exist_ok=True)
+        baru = not LOG_FILE.exists()
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            if baru:
+                f.write("waktu,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
+            waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
+    except Exception as e:
+        st.error(f"Error writing to log file: {e}")
+
+
         waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
 

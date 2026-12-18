@@ -14,7 +14,7 @@ Dokumen ini adalah acuan supaya setiap halaman konsisten. Kalau tampilan di kode
 | Tampilan | HTML dan CSS lewat `st.markdown(..., unsafe_allow_html=True)`, SVG buatan sendiri |
 | Pindah halaman | `st.session_state.step`: `home` → `nama` → `langkah` → `email` → `login` (opsional) → `feedback` → `end` |
 | Data soal | `data/scenarios.json` |
-| Log hasil | `logs/results.log` (tanpa nama, hanya ID sesi acak) |
+| Log hasil | `logs/hasil.csv` (tanpa nama, hanya ID sesi acak) |
 | File utama | `app.py` (sudah berisi animasi). `animasi.py` adalah salinan terpisah untuk merevisi animasi |
 | Draft per halaman | folder `draft/` (`halaman_utama.py`, `halaman_nama.py`, `halaman_langkahkerja.py`). Jangan beri nama folder `pages/`, karena Streamlit akan menjadikannya menu sidebar |
 | Cara menjalankan | `cd ~/Phishing-Detective`, aktifkan venv, lalu `streamlit run app.py` |
