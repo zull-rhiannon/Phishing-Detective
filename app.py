@@ -2019,7 +2019,7 @@ def halaman_hasil(skenario, catalog):
 
 # ---------- program utama ----------
 def main():
-    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="🎣", layout="wide")
+    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="assets/logo-phishing.png", layout="wide")
     data = load_data()
     catalog = data["indikator"]
     skenario = data["skenario"]
