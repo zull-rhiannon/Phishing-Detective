@@ -63,11 +63,19 @@ def write_log(sc_id, titik, tindakan, skor, hasil):
     try:
         LOG_FILE.parent.mkdir(exist_ok=True)
         baru = not LOG_FILE.exists()
+
         with open(LOG_FILE, "a", encoding="utf-8") as f:
             if baru:
-                f.write("waktu,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
+                f.write("waktu,nama_pengguna,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
+
             waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
+            nama = st.session_state.get("nama", "Tidak diketahui")
+
+            f.write(
+                f"{waktu},{nama},{st.session_state.sid},"
+                f"{sc_id},{titik},{tindakan},{skor},{hasil}\n"
+            )
+
     except Exception as e:
         st.error(f"Error writing to log file: {e}")
 
