@@ -69,7 +69,7 @@ def write_log(sc_id, titik, tindakan, skor, hasil):
         f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
 
 
-# logika atau aturan scoring
+# ---------- logika scoring ----------
 def hitung_indikator(sc, catalog, dipilih):
     ada = set(sc["indicators"])
     dipilih = set(dipilih)
@@ -98,8 +98,11 @@ def selesai(sc, poin_keputusan, tindakan_akhir):
     st.session_state.step = "feedback"
     st.rerun()
 
-# Revisian tampilan dari halaman utama dan halaman nama ,Berisi hiasan untuk halaman tersebut 
 
+# =====================================================================
+# TAMPILAN BARU: BERANDA DAN HALAMAN NAMA (dari gabungan_utama_nama.py)
+# TEMA (font, warna, latar, header, tombol, ID card) - tanpa gerakan
+# =====================================================================
 CSS_TEMA = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800;900&display=swap');
@@ -587,8 +590,15 @@ def halaman_nama():
                 ss.nama_error = False
                 st.rerun()
 
-# Halaman pada Langkah kerja
 
+
+
+# =====================================================================
+# HALAMAN LANGKAH KERJA (pengganti halaman intro app.py)
+# Simulasi pesan pertama tampil diblur, di atasnya pop-up LANGKAH KERJA.
+# Pemain harus mencentang persetujuan dulu sebelum MULAI SIMULASI.
+# Cahaya berputar di border pop-up diatur di animasi.py.
+# =====================================================================
 CSS_LANGKAH = """
 <style>
 /* simulasi di belakang pop-up */
@@ -665,8 +675,7 @@ def info_cek_data():
         n = len(d.get("skenario", []))
     except Exception as e:
         ids, n = f"gagal dibaca: {e}", 0
-
-
+        
 def halaman_langkahkerja(sc):
     # simulasi pesan pertama tampil diblur di belakang pop-up
     with st.container(key="sim_blur"):
@@ -693,6 +702,7 @@ def halaman_langkahkerja(sc):
 # =====================================================================
 CSS_SIM = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 /* judul halaman simulasi sedikit lebih kecil */
 .sim-title {font-size: clamp(26px, 2.6vw, 36px); margin-bottom: 26px;}
 
@@ -833,18 +843,923 @@ CSS_SIM = """
 .st-key-pilih_bawah [data-testid="stElementContainer"]:has(.kosong-pilih) {grid-column: 1 / -1;}
 .st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr 1fr !important; grid-auto-rows: 1fr; gap: 12px !important;}
 .st-key-tindakan [role="radiogroup"] label {width: 100% !important; height: 100%; min-height: 56px; box-sizing: border-box; display: flex !important; align-items: center; padding: 12px 16px !important;}
+
+.phisx-header {padding: 7px 0; margin-bottom: 8px; flex: none;}
+.steps {gap: 8px; margin-bottom: 10px; flex: none;}
+.steps .stp {font-size: 10px; gap: 6px;}
+.steps .ln {width: 18px;}
+.sim-title {font-size: clamp(21px, 2.5vw, 32px); line-height: 1.1; margin-bottom: 10px; flex: none;}
+.st-key-tindakan {padding: 10px 14px 12px;}
+.st-key-tindakan [role="radiogroup"] {gap: 8px !important;}
+.st-key-tindakan [role="radiogroup"] label {min-height: 46px; padding: 8px 11px !important;}
+.spanel {padding: 12px 16px; margin-bottom: 8px;}
+.msg td {padding: 6px 7px; font-size: 14px; line-height: 1.4;}
+.st-key-btn_panah .stButton > button {min-height: 46px !important;}
+.st-key-btn_kirim .stButton > button, .st-key-btn_lanjut .stButton > button,
+.st-key-btn_agen .stButton > button, .st-key-btn_ulang .stButton > button {min-height: 44px;}
+.warn {padding: 8px 12px; margin-bottom: 8px;}
+.fake {margin-bottom: 8px;}
+.fake .isi {padding: 14px 18px;}
+.grp {margin: 8px 0 4px;}
+.pj {margin-top: 9px; padding: 9px 11px; font-size: 13px; line-height: 1.45;}
+.stats {gap: 7px;}
+.stats div {padding: 8px;}
+.kat {font-size: clamp(30px, 4vw, 46px);}
+.hs td {padding: 6px 5px; font-size: 12px;}
+.tips li {margin: 3px 0; font-size: 13px;}
+
+@media (max-width: 700px) {
+    .block-container {padding: 6px 10px 8px !important;}
+    .phisx-header {padding: 4px 0; margin-bottom: 5px;}
+    .phisx-header .logo {font-size: 19px;}
+    .phisx-header .sub {font-size: 9px;}
+    .steps {gap: 4px; margin-bottom: 6px;}
+    .steps .stp {font-size: 8px; gap: 3px; letter-spacing: .02em;}
+    .steps .ln {width: 7px;}
+    .steps .dot {width: 6px; height: 6px;}
+    .sim-title {font-size: clamp(19px, 5vw, 25px); margin-bottom: 7px;}
+    .spanel {padding: 9px 10px; margin-bottom: 6px; border-radius: 14px;}
+    .slbl {font-size: 10px; margin-bottom: 5px;}
+    .msg td {padding: 4px 4px; font-size: 12px; line-height: 1.28;}
+    .msg td.k {width: 64px; font-size: 9px; letter-spacing: .02em;}
+    .msg .link {font-size: 11px;}
+    .att {font-size: 10px; padding: 4px 7px;}
+    .st-key-indbox {gap: 4px !important; margin-bottom: 3px;}
+    .st-key-btn_panah .stButton > button {min-height: 40px !important; padding: 0 10px !important;}
+    .st-key-btn_panah .stButton > button * {font-size: 10px !important; letter-spacing: .04em !important;}
+    .st-key-tindakan {padding: 8px 9px 9px; border-radius: 14px;}
+    .st-key-tindakan [data-testid="stWidgetLabel"] p {font-size: 9px !important; letter-spacing: .04em;}
+    .st-key-tindakan [role="radiogroup"] {gap: 6px !important;}
+    .st-key-tindakan [role="radiogroup"] label {min-height: 38px; padding: 6px 8px !important; border-radius: 9px;}
+    .st-key-tindakan [role="radiogroup"] p {font-size: 11px !important; line-height: 1.2;}
+    .st-key-btn_kirim .stButton > button, .st-key-btn_lanjut .stButton > button,
+    .st-key-btn_agen .stButton > button, .st-key-btn_ulang .stButton > button {min-height: 38px;}
+    .stButton > button * {font-size: 14px !important;}
+    .warn {font-size: 12px; padding: 7px 9px; margin-bottom: 6px;}
+    .fake .url {font-size: 10px; padding: 7px 9px; overflow-wrap: anywhere;}
+    .fake .isi {padding: 10px 12px;}
+    .fake h3 {font-size: 16px; margin-bottom: 7px;}
+    .fake .ban, .fake .inp, .fake .btn {font-size: 12px; padding: 8px 9px; margin-bottom: 6px;}
+    .fake .isi > div:last-child {font-size: 10px !important; margin-top: 6px !important;}
+    .verdict {font-size: 20px; margin-bottom: 6px;}
+    .stats {grid-template-columns: 1fr 1fr; gap: 5px;}
+    .stats div {padding: 6px; border-radius: 9px;}
+    .stats b {font-size: 8px; margin-bottom: 3px;}
+    .stats span {font-size: 14px;}
+    .grp {font-size: 9px; margin: 6px 0 3px;}
+    .chips {gap: 4px;}
+    .chip {font-size: 10px; padding: 4px 7px;}
+    .pj {margin-top: 6px; padding: 7px 8px; font-size: 11px; line-height: 1.3;}
+    .kat {font-size: 30px;}
+    .ring {font-size: 12px;}
+    .meter {gap: 4px; margin: 7px 0 4px;}
+    .meter i {height: 7px;}
+    .ket {font-size: 9px;}
+    .hs td {padding: 4px 3px; font-size: 9px; line-height: 1.2; overflow-wrap: anywhere;}
+    .hs tr:first-child td {font-size: 8px; letter-spacing: 0;}
+    .tips {padding-left: 14px;}
+    .tips li {font-size: 11px; line-height: 1.25; margin: 2px 0;}
+}
+
+@media (max-height: 760px) {
+    .block-container {padding-top: 4px !important; padding-bottom: 5px !important;}
+    .phisx-header {padding: 3px 0; margin-bottom: 4px;}
+    .steps {margin-bottom: 4px;}
+    .sim-title {margin-bottom: 5px;}
+    .spanel {padding-top: 7px; padding-bottom: 7px; margin-bottom: 5px;}
+    .msg td {padding-top: 3px; padding-bottom: 3px;}
+    .st-key-tindakan {padding-top: 6px; padding-bottom: 7px;}
+    .stats div {padding: 5px;}
+    .grp {margin-top: 4px;}
+    .pj {margin-top: 4px; padding: 6px 8px;}
+}
+
+/* Scrollable simulation, feedback, login and results pages. */
+:root {
+    --bg: #0B1120;
+    --s1: #111A2E;
+    --s2: #16223A;
+    --bd: rgba(148,163,184,.16);
+    --bd2: rgba(148,163,184,.28);
+    --tx: #E6EDF7;
+    --mu: #8FA3BF;
+    --ac: #34F5A0;
+    --ac2: #38BDF8;
+    --dg: #F87171;
+    --wn: #FBBF24;
+}
+html {
+    height: auto !important;
+    overflow-x: hidden !important;
+    background: var(--bg);
+}
+body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    touch-action: pan-y;
+}
+body {overflow-y: auto !important;}
+body {
+    padding-bottom: 56px !important;
+    color: var(--tx);
+    font-family: Inter, 'Plus Jakarta Sans', sans-serif;
+    background: radial-gradient(900px 400px at 50% -80px, rgba(52,245,160,.10), transparent 70%), var(--bg);
+}
+.stApp::before {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(56,189,248,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    animation: none !important;
+}
+[data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+}
+.block-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1248px !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 8px 24px 56px !important;
+}
+.phisx-header {
+    min-height: 64px;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--bd);
+}
+.phisx-header .logo {
+    color: var(--ac);
+    font-family: Montserrat, sans-serif;
+    font-size: 20px;
+}
+.phisx-header .kode {
+    color: var(--ac2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    text-shadow: 0 0 12px rgba(56,189,248,.35);
+    animation: none !important;
+}
+.phisx-header .sub {
+    color: var(--mu);
+    font: 11px 'JetBrains Mono', monospace;
+    letter-spacing: .14em;
+}
+.neon {text-shadow: 0 0 14px rgba(52,245,160,.3); animation: none !important;}
+.steps {
+    gap: 14px;
+    margin: 22px auto 0;
+    color: var(--mu);
+}
+.steps .stp {font: 11px 'JetBrains Mono', monospace; letter-spacing: .14em;}
+.steps .stp.done {color: var(--ac);}
+.steps .stp.on {color: var(--ac2);}
+.steps .ln {width: 36px; background: var(--bd2);}
+.steps .dot {width: 7px; height: 7px; box-shadow: none; animation: none;}
+.sim-title {
+    margin: 20px 0 24px;
+    color: var(--ac);
+    font: 800 34px/1.2 Montserrat, sans-serif;
+    letter-spacing: .01em;
+    text-shadow: 0 0 12px rgba(52,245,160,.25);
+    background: none;
+    -webkit-text-fill-color: var(--ac);
+    animation: none !important;
+}
+.spanel {
+    box-sizing: border-box;
+    background: var(--s1);
+    border: 1px solid var(--bd);
+    border-radius: 20px;
+    padding: 28px 30px;
+    margin: 0 0 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    color: var(--tx);
+    font-family: Inter, sans-serif;
+}
+.slbl, .lbl {
+    color: var(--mu);
+    font: 11.5px 'JetBrains Mono', monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.spanel table, .spanel tr, .spanel th, .spanel td {background: transparent !important;}
+.st-key-login_layout, .st-key-feedback_layout, .st-key-results_layout {
+    width: 100%;
+    min-width: 0;
+    margin: 0 auto;
+}
+.st-key-login_layout, .st-key-feedback_layout {max-width: 720px;}
+.st-key-results_layout {max-width: 920px;}
+.st-key-login_layout .warn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin: 0 0 16px;
+    background: rgba(251,191,36,.08);
+    border: 1px solid rgba(251,191,36,.28);
+    color: #F6D77B;
+}
+.st-key-login_layout .fake {
+    margin: 0 0 16px;
+    border: 1px solid var(--bd2);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+}
+.st-key-login_layout .fake .url {overflow-wrap: anywhere;}
+.st-key-login_layout .fake .isi {padding: 26px 30px 22px;}
+.st-key-login_layout .st-key-tindakan {
+    box-sizing: border-box;
+    padding: 24px 26px;
+    border: 1px solid var(--bd);
+    border-radius: 20px;
+    background: var(--s1);
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+.st-key-tindakan [data-testid="stWidgetLabel"] {margin-bottom: 16px;}
+.st-key-tindakan [data-testid="stWidgetLabel"] p {
+    margin: 0;
+    color: var(--mu) !important;
+    font: 11.5px 'JetBrains Mono', monospace !important;
+    letter-spacing: .14em;
+}
+.st-key-tindakan [role="radiogroup"] {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    grid-auto-rows: 1fr;
+    gap: 12px !important;
+}
+.st-key-tindakan [role="radiogroup"] label,
+.st-key-tindakan [role="radio"] {
+    min-width: 0;
+    min-height: 56px;
+    height: 100%;
+    display: flex !important;
+    align-items: center;
+    margin: 0;
+    padding: 10px 14px !important;
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    background: var(--s2);
+}
+.st-key-tindakan [role="radiogroup"] label:has(input:checked),
+.st-key-tindakan [role="radio"][aria-checked="true"] {
+    border-color: var(--ac);
+    background: rgba(52,245,160,.08);
+}
+.st-key-tindakan [role="radiogroup"] label:hover,
+.st-key-tindakan [role="radio"]:hover {border-color: var(--bd2);}
+.st-key-tindakan [role="radiogroup"] p,
+.st-key-tindakan [role="radio"] p {
+    margin: 0;
+    color: var(--tx) !important;
+    font: 500 14px/1.35 Inter, sans-serif !important;
+    overflow-wrap: anywhere;
+}
+.st-key-login_layout .st-key-btn_kirim,
+.st-key-feedback_layout .st-key-btn_lanjut,
+.st-key-results_layout .st-key-btn_agen,
+.st-key-results_layout .st-key-btn_ulang {width: 100%; margin-top: 20px;}
+.st-key-login_layout .st-key-btn_kirim .stButton,
+.st-key-login_layout .st-key-btn_kirim .stButton > button,
+.st-key-feedback_layout .st-key-btn_lanjut .stButton,
+.st-key-feedback_layout .st-key-btn_lanjut .stButton > button,
+.st-key-results_layout .stButton,
+.st-key-results_layout .stButton > button {width: 100%;}
+.st-key-login_layout .st-key-btn_kirim .stButton > button,
+.st-key-feedback_layout .st-key-btn_lanjut .stButton > button,
+.st-key-results_layout .st-key-btn_agen .stButton > button {
+    min-width: 0;
+    min-height: 52px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ac) !important;
+    box-shadow: 0 6px 18px rgba(52,245,160,.18);
+    animation: none !important;
+}
+.st-key-login_layout .st-key-btn_kirim .stButton > button::after,
+.st-key-feedback_layout .st-key-btn_lanjut .stButton > button::after,
+.st-key-results_layout .stButton > button::after {display: none;}
+.st-key-login_layout .st-key-btn_kirim .stButton > button *,
+.st-key-feedback_layout .st-key-btn_lanjut .stButton > button *,
+.st-key-results_layout .st-key-btn_agen .stButton > button * {
+    color: #062014 !important;
+    font: 700 14px 'JetBrains Mono', monospace !important;
+    letter-spacing: .14em;
+}
+.st-key-results_layout .st-key-btn_ulang .stButton > button {
+    min-width: 0;
+    min-height: 52px;
+    border: 1px solid var(--ac2) !important;
+    border-radius: 14px;
+    background: transparent !important;
+    box-shadow: none;
+    animation: none !important;
+}
+.st-key-results_layout .st-key-btn_ulang .stButton > button * {color: var(--ac2) !important;}
+.st-key-results_layout .st-key-btn_ulang .stButton > button::after {display: none;}
+.st-key-login_layout .sim-err {margin: 10px 0 0;}
+.st-key-feedback_layout .hang {width: 100%; margin: 0 0 16px;}
+.st-key-feedback_layout .idcard {
+    width: 100%; max-width: none; min-height: 0; height: auto;
+    flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center;
+    gap: 8px 14px; padding: 12px 18px;
+    border: 1px solid var(--bd); border-radius: 16px;
+    background: var(--s1); box-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+.st-key-feedback_layout .idtitle {font-size: 10px; color: var(--mu);}
+.st-key-feedback_layout .avatar {width: 48px; height: 48px; flex: none; background: var(--s2);}
+.st-key-feedback_layout .avatar svg {width: 30px; height: 30px;}
+.st-key-feedback_layout .idname {font: 800 16px Montserrat, sans-serif;}
+.st-key-feedback_layout .idstat {font-size: 12px; color: var(--ac);}
+.st-key-feedback_layout .idrow {width: auto; margin-left: auto; padding: 0; border: 0; gap: 8px;}
+.st-key-feedback_layout .idrow .l {font-size: 10px;}
+.st-key-feedback_layout .idrow .v {font-size: 12px;}
+.st-key-feedback_layout .prog {width: 142px;}
+.st-key-feedback_layout .prog .t {font-size: 9px; margin-bottom: 4px;}
+.st-key-feedback_layout .prog .bar {height: 7px;}
+.st-key-feedback_layout .spanel {margin-bottom: 0;}
+.st-key-feedback_layout .verdict {
+    margin: 10px 0 20px;
+    font: 800 26px/1.2 Montserrat, sans-serif;
+}
+.st-key-feedback_layout .stats {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.st-key-feedback_layout .stats > div {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--s2);
+    border: 1px solid var(--bd);
+    overflow-wrap: anywhere;
+}
+.st-key-feedback_layout .stats > div:first-child {grid-column: 1 / -1;}
+.st-key-feedback_layout .stats b {font-size: 11px; color: var(--mu);}
+.st-key-feedback_layout .stats span {font: 700 22px Inter, sans-serif; color: var(--tx);}
+.st-key-feedback_layout .stats > div:first-child span {font: 600 15px/1.4 Inter, sans-serif;}
+.st-key-feedback_layout .grp {margin: 18px 0 7px; font-size: 11px; letter-spacing: .12em;}
+.st-key-feedback_layout .chips {gap: 8px;}
+.st-key-feedback_layout .chip {overflow-wrap: anywhere;}
+.st-key-feedback_layout .pj {
+    margin-top: 24px; padding: 18px 20px; border: 1px solid var(--bd);
+    border-radius: 14px; background: var(--s2); color: var(--tx);
+    font: 15px/1.65 Inter, sans-serif;
+}
+.st-key-results_layout .spanel {margin-bottom: 16px;}
+.st-key-results_layout .kat {
+    margin: 10px 0 14px;
+    font: 800 40px/1.15 Montserrat, sans-serif;
+    overflow-wrap: anywhere;
+}
+.st-key-results_layout .ring {font: 15px Inter, sans-serif; color: var(--tx);}
+.st-key-results_layout .meter {gap: 8px; margin: 18px 0 12px;}
+.st-key-results_layout .meter i {height: 8px; border-radius: 99px;}
+.st-key-results_layout .meter i.on {background: var(--ac); box-shadow: none;}
+.st-key-results_layout .meter i.off {background: var(--dg);}
+.st-key-results_layout .ket {font: 12.5px Inter, sans-serif; color: var(--mu);}
+.st-key-results_layout .table-wrap {width: 100%; overflow-x: auto;}
+.st-key-results_layout .hs {width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 14px;}
+.st-key-results_layout .hs td {
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--bd) !important;
+    color: var(--tx);
+    font: 14px/1.45 Inter, sans-serif;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+.st-key-results_layout .hs tr:first-child td {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bd2) !important;
+    color: var(--mu);
+    font: 11px 'JetBrains Mono', monospace;
+    letter-spacing: .08em;
+}
+.st-key-results_layout .hs td:nth-child(1) {width: 48px; font: 12px 'JetBrains Mono', monospace; color: var(--mu);}
+.st-key-results_layout .hs td:nth-child(2) {width: 34%;}
+.st-key-results_layout .hs td:nth-child(3) {width: 88px;}
+.st-key-results_layout .hs td:nth-child(4) {width: 25%;}
+.st-key-results_layout .hs td:nth-child(5) {width: 76px;}
+.st-key-results_layout .hs td:nth-child(6) {width: 94px;}
+.st-key-results_layout .badge {display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap;}
+.st-key-results_layout .badge.b {background: rgba(52,245,160,.12); color: var(--ac);}
+.st-key-results_layout .badge.s {background: rgba(248,113,113,.14); color: var(--dg);}
+.st-key-results_layout .tips {margin: 14px 0 0; padding-left: 20px; font: 15px/1.7 Inter, sans-serif;}
+.st-key-results_layout .tips li {margin-bottom: 10px; overflow-wrap: anywhere;}
+.st-key-results_layout .tips li::marker {color: var(--ac2);}
+@media (max-width: 1023px) {
+    .block-container {padding-left: 20px !important; padding-right: 20px !important;}
+    .st-key-login_layout .fake .isi {padding: 22px 24px;}
+}
+@media (max-width: 639px) {
+    .block-container {padding: 8px 16px 56px !important;}
+    .phisx-header {min-height: 50px;}
+    .phisx-header .logo {font-size: 17px;}
+    .phisx-header .sub {font-size: 8px; letter-spacing: .06em;}
+    .phisx-header .kode {font-size: 14px;}
+    .steps {gap: 5px; margin-top: 14px; flex-wrap: wrap;}
+    .steps .stp {font-size: 8px; letter-spacing: .02em;}
+    .steps .ln {width: 8px;}
+    .sim-title {font-size: 27px; margin: 16px 0 18px;}
+    .spanel {padding: 18px 16px; border-radius: 16px;}
+    .st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr !important;}
+    .st-key-login_layout .st-key-tindakan {padding: 18px 16px;}
+    .st-key-login_layout .st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr !important;}
+    .st-key-feedback_layout .idcard {gap: 8px 10px; padding: 12px;}
+    .st-key-feedback_layout .idrow {margin-left: 0;}
+    .st-key-feedback_layout .prog {width: 100%;}
+    .st-key-feedback_layout .verdict {font-size: 21px;}
+    .st-key-feedback_layout .stats {gap: 8px;}
+    .st-key-feedback_layout .stats > div {padding: 10px;}
+    .st-key-feedback_layout .stats > div:not(:first-child) span {font-size: 18px;}
+    .st-key-results_layout .kat {font-size: 31px;}
+    .st-key-results_layout .ring {font-size: 13px; line-height: 1.5;}
+    .st-key-results_layout .hs {min-width: 700px;}
+    .st-key-results_layout .hs td {padding: 8px 6px; font-size: 12px;}
+    .st-key-results_layout .hs tr:first-child td {font-size: 10px;}
+}
+</style>
+"""
+CSS_EMAIL = """
+<style>
+:root {
+    --bg: #0B1120;
+    --bg-grid: rgba(56,189,248,0.04);
+    --surface-1: #111A2E;
+    --surface-2: #16223A;
+    --border: rgba(148,163,184,0.16);
+    --border-strong: rgba(148,163,184,0.28);
+    --text: #E6EDF7;
+    --text-muted: #8FA3BF;
+    --accent: #34F5A0;
+    --accent-2: #38BDF8;
+    --danger: #F87171;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 8px 30px rgba(0,0,0,0.35);
+}
+
+/* Email simulation scope: keep the background decorative and behind content. */
+html:has(.st-key-email_layout),
+body:has(.st-key-email_layout),
+body:has(.st-key-email_layout) [data-testid="stAppViewContainer"],
+body:has(.st-key-email_layout) [data-testid="stMain"],
+body:has(.st-key-email_layout) section.main {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+body:has(.st-key-email_layout) .stApp::before {
+    z-index: 0;
+    opacity: .22;
+    background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    animation: none !important;
+}
+body:has(.st-key-email_layout) [data-testid="stAppViewContainer"],
+body:has(.st-key-email_layout) [data-testid="stMain"],
+body:has(.st-key-email_layout) section.main {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+body:has(.st-key-email_layout) .block-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1248px !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 8px 24px 18px !important;
+}
+body:has(.st-key-email_layout) .phisx-header {
+    min-height: 64px;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+}
+body:has(.st-key-email_layout) .phisx-header .logo {
+    color: var(--accent);
+    font-family: Montserrat, sans-serif;
+    font-size: 20px;
+}
+body:has(.st-key-email_layout) .phisx-header .sub {color: var(--text-muted); font-size: 11px;}
+body:has(.st-key-email_layout) .phisx-header .kode {
+    color: var(--accent-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    text-shadow: 0 0 8px rgba(56,189,248,.22);
+    animation: none !important;
+}
+body:has(.st-key-email_layout) .neon {text-shadow: none; animation: none !important;}
+body:has(.st-key-email_layout) .steps {
+    gap: 14px;
+    margin: 22px auto 0;
+}
+body:has(.st-key-email_layout) .steps .stp {
+    gap: 7px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+body:has(.st-key-email_layout) .steps .stp.on {color: var(--accent-2);}
+body:has(.st-key-email_layout) .steps .stp.done {color: var(--accent);}
+body:has(.st-key-email_layout) .steps .ln {width: 36px; background: var(--border-strong);}
+body:has(.st-key-email_layout) .steps .dot {width: 7px; height: 7px; box-shadow: none;}
+body:has(.st-key-email_layout) .sim-title {
+    margin: 20px 0 24px;
+    color: var(--accent);
+    font-family: Montserrat, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-shadow: 0 0 12px rgba(52,245,160,.25);
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+    animation: none !important;
+}
+.st-key-email_layout {display: flex; flex-direction: column; gap: 14px; min-width: 0;}
+.st-key-email_top, .st-key-email_bottom {width: 100%; min-width: 0;}
+.st-key-email_top [data-testid="stHorizontalBlock"],
+.st-key-email_bottom [data-testid="stHorizontalBlock"] {
+    align-items: stretch;
+    gap: 20px;
+}
+.st-key-email_top [data-testid="column"],
+.st-key-email_bottom [data-testid="column"] {min-width: 0;}
+.st-key-email_top [data-testid="column"] > div,
+.st-key-email_bottom [data-testid="column"] > div {height: 100%;}
+.st-key-message_panel, .st-key-agent_panel, .st-key-tindakan, .st-key-indicator_panel {
+    box-sizing: border-box;
+    height: 100%;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+}
+.st-key-message_panel .spanel {
+    box-sizing: border-box;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    padding: 28px 30px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-card);
+}
+.st-key-message_panel .slbl,
+.st-key-indicator_panel .slbl,
+.st-key-tindakan [data-testid="stWidgetLabel"] p {
+    color: var(--text-muted) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: .08em !important;
+    line-height: 1.35;
+}
+.st-key-message_panel .slbl {margin: 0 0 8px;}
+.st-key-message_panel .msg {table-layout: fixed;}
+.st-key-message_panel .msg td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border) !important;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+}
+.st-key-message_panel .msg tr:last-child td {border-bottom: 0 !important;}
+.st-key-message_panel .msg td.k {
+    width: 96px;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+.st-key-message_panel .msg .link {
+    display: inline-block;
+    max-width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--accent-2);
+    font-size: 12px;
+    line-height: 1.45;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.st-key-message_panel .att {
+    max-width: 100%;
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+.st-key-agent_panel {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.st-key-agent_panel .hang {width: 100%; height: 100%;}
+.st-key-agent_panel .idcard {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 100%;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+.st-key-agent_panel .idcard:hover {border-color: var(--border-strong); transform: translateY(-1px);}
+.st-key-agent_panel .idtitle {color: var(--accent-2); font-size: 11px; letter-spacing: .12em;}
+.st-key-agent_panel .avatar {
+    width: 72px;
+    height: 72px;
+    flex: none;
+    border-color: var(--accent);
+    background: var(--surface-2);
+    box-shadow: 0 0 15px rgba(52,245,160,.16);
+}
+.st-key-agent_panel .avatar svg {width: 50px; height: 50px;}
+.st-key-agent_panel .idname {color: var(--text); font-size: 20px;}
+.st-key-agent_panel .idstat.ok {color: var(--text-muted);}
+.st-key-agent_panel .idstat .dot.hijau {background: var(--accent); box-shadow: none;}
+.st-key-agent_panel .idrow {padding-top: 9px; border-top-color: var(--border);}
+.st-key-agent_panel .idrow .l {color: var(--text-muted); font-size: 11px;}
+.st-key-agent_panel .idrow .v {color: var(--accent-2); font-size: 13px; letter-spacing: .12em;}
+.st-key-agent_panel .prog {margin-top: 0;}
+.st-key-agent_panel .prog .t {margin-bottom: 6px; color: var(--text-muted);}
+.st-key-agent_panel .prog .bar {height: 8px; background: var(--surface-2);}
+.st-key-agent_panel .prog .bar i {background: linear-gradient(90deg, var(--accent), var(--accent-2));}
+.st-key-tindakan, .st-key-indicator_panel {
+    min-height: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-card);
+}
+.st-key-tindakan [data-testid="stWidgetLabel"] {margin-bottom: 10px;}
+.st-key-tindakan [data-testid="stWidgetLabel"] p {margin: 0;}
+.st-key-tindakan [role="radiogroup"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr;
+    gap: 10px !important;
+    width: 100% !important;
+}
+.st-key-tindakan [role="radiogroup"] label,
+.st-key-tindakan [role="radio"] {
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center;
+    min-width: 0;
+    min-height: 56px;
+    height: 100%;
+    margin: 0;
+    padding: 10px 12px !important;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.st-key-tindakan [role="radiogroup"] label:hover,
+.st-key-tindakan [role="radio"]:hover {border-color: var(--border-strong); transform: translateY(-1px);}
+.st-key-tindakan [role="radiogroup"] label:has(input:checked),
+.st-key-tindakan [role="radio"][aria-checked="true"] {
+    border-color: var(--accent);
+    background: rgba(52,245,160,.08);
+}
+.st-key-tindakan [role="radiogroup"] p,
+.st-key-tindakan [role="radio"] p {
+    margin: 0;
+    color: var(--text) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.st-key-tindakan input:focus-visible,
+.st-key-tindakan [role="radio"]:focus-visible,
+.st-key-indicator_grid button:focus-visible,
+.st-key-btn_kirim button:focus-visible {
+    outline: 2px solid var(--accent-2) !important;
+    outline-offset: 2px !important;
+}
+.st-key-btn_kirim, .st-key-btn_kirim .stButton, .st-key-btn_kirim button {width: 100%;}
+.st-key-btn_kirim {margin-top: 16px;}
+.st-key-btn_kirim .stButton > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--accent) !important;
+    box-shadow: 0 4px 14px rgba(52,245,160,.14);
+    animation: none !important;
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.st-key-btn_kirim .stButton > button::after {display: none;}
+.st-key-btn_kirim .stButton > button * {
+    color: #062014 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: .1em !important;
+}
+.st-key-btn_kirim .stButton > button:hover:not(:disabled) {
+    background: #5BFFB4 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(52,245,160,.2);
+}
+.st-key-btn_kirim .stButton > button:disabled {opacity: .5; cursor: not-allowed;}
+.st-key-indicator_panel .slbl {margin: 0 0 12px;}
+.st-key-indicator_grid [data-testid="stHorizontalBlock"] {
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.st-key-indicator_grid [data-testid="column"] {min-width: 0;}
+.st-key-indicator_grid [data-testid="stElementContainer"] {height: 100%; margin: 0;}
+.st-key-indicator_grid .stButton,
+.st-key-indicator_grid .stButton > button {width: 100%; height: 100%;}
+.st-key-indicator_grid .stButton > button {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2) !important;
+    box-shadow: none !important;
+    animation: none !important;
+    justify-content: flex-start;
+    text-align: left;
+    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.st-key-indicator_grid .stButton > button::before {
+    content: "";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1px solid var(--text-muted);
+    border-radius: 4px;
+    color: #062014;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+}
+.st-key-indicator_grid [class*="st-key-del_"] .stButton > button::before {
+    content: "✓";
+    border-color: var(--accent);
+    background: var(--accent);
+}
+.st-key-indicator_grid [class*="st-key-del_"] .stButton > button p::first-letter {font-size: 0 !important;}
+.st-key-indicator_grid .stButton > button::after {display: none;}
+.st-key-indicator_grid .stButton > button p {
+    margin: 0;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.3;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    color: var(--text) !important;
+    overflow-wrap: anywhere;
+}
+.st-key-indicator_grid [class*="st-key-pil_"] .stButton > button:hover {
+    border-color: var(--border-strong) !important;
+    background: #1B2A44 !important;
+    transform: translateY(-1px);
+}
+.st-key-indicator_grid [class*="st-key-del_"] .stButton > button {
+    border-color: var(--accent) !important;
+    background: rgba(52,245,160,.08) !important;
+}
+.st-key-indicator_grid [class*="st-key-del_"] .stButton > button p {color: var(--text) !important;}
+.st-key-indicator_grid [class*="st-key-del_"] .stButton > button:hover {
+    border-color: var(--accent) !important;
+    background: rgba(52,245,160,.14) !important;
+    transform: translateY(-1px);
+}
+.sim-err {margin-top: 8px; color: var(--danger);}
+
+@media (max-width: 1023px) {
+    body:has(.st-key-email_layout) .block-container {padding-right: 20px !important; padding-left: 20px !important;}
+    .st-key-email_layout {gap: 12px;}
+    .st-key-email_top [data-testid="stHorizontalBlock"],
+    .st-key-email_bottom [data-testid="stHorizontalBlock"] {flex-direction: column !important; gap: 12px;}
+    .st-key-email_top [data-testid="column"],
+    .st-key-email_bottom [data-testid="column"] {width: 100% !important; flex: 1 1 100% !important;}
+    .st-key-message_panel .spanel {height: auto;}
+    .st-key-agent_panel .idcard {min-height: 0; padding: 14px 18px;}
+    .st-key-indicator_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+    }
+    .st-key-indicator_grid [data-testid="column"] {width: 100% !important; flex: 1 1 auto !important; max-width: none !important;}
+}
+@media (max-width: 639px) {
+    body:has(.st-key-email_layout) .block-container {padding: 8px 16px 20px !important;}
+    body:has(.st-key-email_layout) .phisx-header {min-height: 44px; margin-bottom: 7px;}
+    body:has(.st-key-email_layout) .phisx-header .logo {font-size: 17px;}
+    body:has(.st-key-email_layout) .phisx-header .sub {font-size: 8px; letter-spacing: .04em;}
+    body:has(.st-key-email_layout) .phisx-header .kode {font-size: 13px;}
+    body:has(.st-key-email_layout) .steps {gap: 5px; margin-bottom: 9px;}
+    body:has(.st-key-email_layout) .steps .stp {gap: 4px; font-size: 8px; letter-spacing: .02em;}
+    body:has(.st-key-email_layout) .steps .ln {width: 8px;}
+    body:has(.st-key-email_layout) .steps .dot {width: 6px; height: 6px;}
+    body:has(.st-key-email_layout) .sim-title {font-size: 27px; margin-bottom: 12px;}
+    .st-key-email_layout {gap: 10px;}
+    .st-key-email_top [data-testid="stHorizontalBlock"],
+    .st-key-email_bottom [data-testid="stHorizontalBlock"] {gap: 10px;}
+    .st-key-message_panel .spanel {padding: 16px;}
+    .st-key-message_panel .msg td {padding: 8px 5px; font-size: 14px; line-height: 1.5;}
+    .st-key-message_panel .msg td.k {width: 70px; font-size: 10px;}
+    .st-key-message_panel .msg .link {font-size: 11px;}
+    .st-key-agent_panel .idcard {gap: 8px;}
+    .st-key-tindakan, .st-key-indicator_panel {padding: 15px;}
+    .st-key-tindakan [role="radiogroup"] {gap: 8px !important;}
+    .st-key-tindakan [role="radiogroup"] label,
+    .st-key-tindakan [role="radio"] {min-height: 54px; padding: 9px !important;}
+    .st-key-tindakan [role="radiogroup"] p,
+    .st-key-tindakan [role="radio"] p {font-size: 13px !important;}
+    .st-key-indicator_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .st-key-indicator_grid [data-testid="column"] {width: 100% !important; flex: 1 1 100% !important;}
+    .st-key-indicator_grid .stButton > button {min-height: 52px;}
+    .st-key-btn_kirim {
+        position: sticky;
+        bottom: 12px;
+        z-index: 5;
+        padding: 8px 0 0;
+        background: var(--surface-1);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(.st-key-email_layout) *,
+    body:has(.st-key-email_layout) *::before,
+    body:has(.st-key-email_layout) *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
 </style>
 """
 
 
 def kartu_agen(selesai_semua=False):
-    """ID card di halaman simulasi: diam (tanpa animasi jatuh), dengan progres."""
+    """ID card agen tanpa tali, dengan progres simulasi."""
     ss = st.session_state
     n = len(ss.order)
     k = n if selesai_semua else min(ss.idx + 1, n)
     status = "Tugas selesai" if selesai_semua else "Sedang bertugas"
     return (
-        f'<div class="hang">{HOOK}<div class="idcard">'
+        f'<div class="hang"><div class="idcard">'
         f'<span class="idtitle">PHISX AGENT</span><div class="avatar">{AVATAR}</div>'
         f'<span class="idname">{html.escape(ss.nama.upper())}</span>'
         f'<span class="idstat ok"><span class="dot hijau"></span>{status}</span>'
@@ -870,89 +1785,86 @@ def panel_pesan(sc):
 
 
 def kerangka(judul, aktif=2, selesai_semua=False):
-    """Header, penanda langkah, judul, lalu dua kolom (sama seperti halaman nama). Mengembalikan kolom kanan."""
+    """Header dan isi halaman simulasi memenuhi lebar viewport tanpa kartu ID."""
     header()
     st.markdown(langkah_ke(aktif) + f'<div class="phisx-title glowtitle sim-title">{judul}</div>', unsafe_allow_html=True)
-    kiri, kanan = st.columns([1, 1.9], gap="large", vertical_alignment="top")
-    with kiri:
-        st.markdown(kartu_agen(selesai_semua), unsafe_allow_html=True)
-    return kanan
+    return st.container()
 
 
 def panel_indikator(sc, catalog):
-    """Bar PILIH INDIKATOR dengan panah. Saat dibuka, panel naik menimpa pesan di atasnya.
-    Indikator yang diklik pindah ke daftar pilihan; klik lagi (✕) untuk mengembalikannya."""
+    """Panel indikator: pilihan terbaru berada di depan, sisanya tetap urut katalog."""
     ss = st.session_state
     kunci = f"pilih_{sc['id']}"
     ss.setdefault(kunci, [])
-    ss.setdefault(f"buka_{sc['id']}", False)
     pilih = ss[kunci]
-    buka = ss[f"buka_{sc['id']}"]
 
-    if buka:
-        # bar menyatu dengan panel yang terbuka di atasnya
-        st.markdown('<style>.st-key-btn_panah .stButton > button {border-color: #38BDF8 !important; border-radius: 0 0 16px 16px !important;}</style>',
-                    unsafe_allow_html=True)
-    with st.container(key="indbox"):
-        if buka:
-            with st.container(key="drop"):
-                st.markdown('<div class="slbl">KLIK INDIKATOR YANG KAMU TEMUKAN</div>', unsafe_allow_html=True)
-                with st.container(key="pool"):
-                    for k in catalog:
-                        if k not in pilih and st.button(catalog[k]["label"], key=f"pil_{sc['id']}_{k}"):
+    # Jaga state tetap unik dan valid, tanpa mengubah urutan pemilihan yang sah.
+    pilih[:] = list(dict.fromkeys(k for k in pilih if k in catalog))
+    tersedia = [k for k in catalog if k not in pilih]
+    tampilan = [(k, True) for k in pilih] + [(k, False) for k in tersedia]
+
+    with st.container(key="indicator_panel"):
+        st.markdown('<div class="slbl">INDIKATOR PESAN · PILIH SEMUA YANG SESUAI</div>', unsafe_allow_html=True)
+        with st.container(key="indicator_grid"):
+            for awal in range(0, len(tampilan), 3):
+                kolom = st.columns(3, gap="small")
+                for area, (k, sudah_dipilih) in zip(kolom, tampilan[awal:awal + 3]):
+                    with area:
+                        if sudah_dipilih:
+                            if st.button(f"✓ {catalog[k]['label']}  ×", key=f"del_{sc['id']}_{k}"):
+                                pilih.remove(k)
+                                st.rerun()
+                        elif st.button(catalog[k]["label"], key=f"pil_{sc['id']}_{k}"):
                             pilih.append(k)
                             st.rerun()
-                st.markdown(f'<div class="slbl" style="margin-top:8px">INDIKATOR PILIHANMU ({len(pilih)})</div>', unsafe_allow_html=True)
-                with st.container(key="pilih_drop"):
-                    if not pilih:
-                        st.markdown('<span class="kosong-pilih">Belum ada yang dipilih.</span>', unsafe_allow_html=True)
-                    for k in list(pilih):
-                        if st.button(f"{catalog[k]['label']}  ✕", key=f"del_{sc['id']}_{k}"):
-                            pilih.remove(k)
-                            st.rerun()
-        panah = "▲" if buka else "▼"
-        if st.button(f"PILIH INDIKATOR · {len(pilih)} DIPILIH   {panah}", key="btn_panah"):
-            ss[f"buka_{sc['id']}"] = not buka
-            st.rerun()
-        if not buka and pilih:
-            with st.container(key="pilih_bawah"):
-                for k in list(pilih):
-                    if st.button(f"{catalog[k]['label']}  ✕", key=f"del_{sc['id']}_{k}"):
-                        pilih.remove(k)
-                        st.rerun()
     return pilih
 
 
 def halaman_simulasi(sc, catalog):
     ss = st.session_state
-    kanan = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
-    with kanan:
-        st.markdown(panel_pesan(sc), unsafe_allow_html=True)
-        dipilih = panel_indikator(sc, catalog)
-        with st.container(key="tindakan"):
-            aksi = st.radio(
-                "APA YANG AKAN KAMU LAKUKAN?",
-                options=list(EMAIL_LABELS.keys()),
-                format_func=lambda k: EMAIL_LABELS[k],
-                index=None,
-                key=f"aksi_{sc['id']}",
-            )
-        if st.button("KIRIM JAWABAN", key="btn_kirim"):
-            if aksi is None:
-                ss.sim_error = True
-                st.rerun()
-            ss.sim_error = False
-            benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
-            poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
-            write_log(sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
-            ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
-            if aksi == "klik_link":
-                ss.step = "login"
-                st.rerun()
-            else:
-                selesai(sc, poin, aksi)
-        if ss.get("sim_error"):
-            st.markdown('<div class="sim-err">Pilih tindakanmu dulu sebelum mengirim.</div>', unsafe_allow_html=True)
+    layout = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
+    with layout:
+        with st.container(key="email_layout"):
+            with st.container(key="email_top"):
+                pesan_col, agen_col = st.columns([2.15, 1], gap="large")
+                with pesan_col:
+                    with st.container(key="message_panel"):
+                        st.markdown(panel_pesan(sc), unsafe_allow_html=True)
+                with agen_col:
+                    with st.container(key="agent_panel"):
+                        st.markdown(kartu_agen(), unsafe_allow_html=True)
+
+            with st.container(key="email_bottom"):
+                aksi_col, indikator_col = st.columns([1, 2.15], gap="large")
+                with aksi_col:
+                    with st.container(key="tindakan"):
+                        aksi = st.radio(
+                            "APA YANG AKAN KAMU LAKUKAN?",
+                            options=list(EMAIL_LABELS.keys()),
+                            format_func=lambda k: EMAIL_LABELS[k],
+                            index=None,
+                            key=f"aksi_{sc['id']}",
+                        )
+                        kirim = st.button("KIRIM JAWABAN", key="btn_kirim")
+                    if ss.get("sim_error"):
+                        st.markdown('<div class="sim-err">Pilih tindakanmu dulu sebelum mengirim.</div>', unsafe_allow_html=True)
+                with indikator_col:
+                    dipilih = panel_indikator(sc, catalog)
+
+            if kirim:
+                if aksi is None:
+                    ss.sim_error = True
+                    st.rerun()
+                ss.sim_error = False
+                benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
+                poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
+                write_log(sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+                ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
+                if aksi == "klik_link":
+                    ss.step = "login"
+                    st.rerun()
+                else:
+                    selesai(sc, poin, aksi)
 
 
 def halaman_login_palsu(sc):
@@ -960,34 +1872,36 @@ def halaman_login_palsu(sc):
     kanan = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
     e = html.escape
     with kanan:
-        banner = f'<div class="ban">{e(sc["login_banner"])}</div>' if sc.get("login_banner") else ""
-        st.markdown(
-            '<div class="warn">Kamu mengklik link di pesan tadi, dan halaman ini terbuka.</div>'
-            f'<div class="fake"><div class="url">🔒 {e(sc["login_url"])}</div><div class="isi">'
-            f'<h3>{e(sc["login_title"])}</h3>{banner}'
-            '<div class="inp">user_dummy</div><div class="inp">••••••••</div><div class="btn">Masuk</div>'
-            '<div style="font-size:12px;color:#64748B;margin-top:10px">Simulasi: kolom diisi dummy dan dikunci. Jangan masukkan data asli.</div>'
-            '</div></div>',
-            unsafe_allow_html=True,
-        )
-        with st.container(key="tindakan"):
-            aksi = st.radio(
-                "APA YANG KAMU LAKUKAN DI HALAMAN INI?",
-                options=list(LOGIN_LABELS.keys()),
-                format_func=lambda k: LOGIN_LABELS[k],
-                index=None,
-                key=f"login_{sc['id']}",
+        with st.container(key="login_layout"):
+            banner = f'<div class="ban">{e(sc["login_banner"])}</div>' if sc.get("login_banner") else ""
+            st.markdown(
+                '<div class="warn">Kamu mengklik link di pesan tadi, dan halaman ini terbuka.</div>'
+                f'<div class="fake"><div class="url">🔒 {e(sc["login_url"])}</div><div class="isi">'
+                f'<h3>{e(sc["login_title"])}</h3>{banner}'
+                '<div class="inp">user_dummy</div><div class="inp">••••••••</div><div class="btn">Masuk</div>'
+                '<div style="font-size:12px;color:#64748B;margin-top:10px">Simulasi: kolom diisi dummy dan dikunci. Jangan masukkan data asli.</div>'
+                '</div></div>',
+                unsafe_allow_html=True,
             )
-        if st.button("KIRIM TINDAKAN", key="btn_kirim"):
-            if aksi is None:
-                ss.sim_error = True
-                st.rerun()
-            ss.sim_error = False
-            poin = LOGIN_POINTS[sc["is_phishing"]][aksi]
-            write_log(sc["id"], "halaman_login", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
-            selesai(sc, poin, aksi)
-        if ss.get("sim_error"):
-            st.markdown('<div class="sim-err">Pilih tindakanmu dulu.</div>', unsafe_allow_html=True)
+            with st.container(key="tindakan"):
+                aksi = st.radio(
+                    "APA YANG KAMU LAKUKAN DI HALAMAN INI?",
+                    options=list(LOGIN_LABELS.keys()),
+                    format_func=lambda k: LOGIN_LABELS[k],
+                    index=None,
+                    key=f"login_{sc['id']}",
+                )
+                kirim = st.button("KIRIM TINDAKAN", key="btn_kirim")
+            if kirim:
+                if aksi is None:
+                    ss.sim_error = True
+                    st.rerun()
+                ss.sim_error = False
+                poin = LOGIN_POINTS[sc["is_phishing"]][aksi]
+                write_log(sc["id"], "halaman_login", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+                selesai(sc, poin, aksi)
+            if ss.get("sim_error"):
+                st.markdown('<div class="sim-err">Pilih tindakanmu dulu.</div>', unsafe_allow_html=True)
 
 
 def label_tindakan(r):
@@ -1007,26 +1921,28 @@ def halaman_umpan_balik(sc, catalog):
         return f'<div class="grp" style="color:{warna}">{judul} ({len(keys)})</div><div class="chips">{isi or "<span class=tidak>Tidak ada</span>"}</div>'
 
     with kanan:
-        jenis = "INI PHISHING" if sc["is_phishing"] else "INI PESAN ASLI"
-        warna = "#2EE59D" if r["benar"] else "#F87171"
-        st.markdown(
-            f'<div class="spanel"><div class="slbl">UMPAN BALIK PESAN {ss.idx + 1}</div>'
-            f'<div class="verdict" style="color:{warna}">{"TEPAT!" if r["benar"] else "KURANG TEPAT!"} {jenis}</div>'
-            f'<div class="stats"><div><b>TINDAKANMU</b><span style="font-size:14px">{e(label_tindakan(r))}</span></div>'
-            f'<div><b>POIN KEPUTUSAN</b><span>{r["poin_keputusan"]}</span></div>'
-            f'<div><b>POIN INDIKATOR</b><span>{r["poin_indikator"]}</span></div>'
-            f'<div><b>TOTAL</b><span style="color:#2EE59D">{r["total"]}</span></div></div>'
-            + grup("✓ BENAR KAMU PILIH", "#34D399", r["benar_ind"], "ok", "✓")
-            + grup("✕ SALAH PILIH (TIDAK ADA DI PESAN)", "#F87171", r["salah"], "bad", "✕")
-            + grup("! TERLEWAT", "#FBBF24", r["terlewat"], "miss", "!")
-            + f'<div class="pj"><b style="color:#F8FAFC">Penjelasan:</b> {e(sc["penjelasan"])}</div></div>',
-            unsafe_allow_html=True,
-        )
-        habis = ss.idx + 1 >= len(ss.order)
-        if st.button("LIHAT HASIL AKHIR" if habis else "PESAN BERIKUTNYA", key="btn_lanjut"):
-            ss.idx += 1
-            ss.step = "end" if habis else "email"
-            st.rerun()
+        with st.container(key="feedback_layout"):
+            st.markdown(kartu_agen(), unsafe_allow_html=True)
+            jenis = "INI PHISHING" if sc["is_phishing"] else "INI PESAN ASLI"
+            warna = "#2EE59D" if r["benar"] else "#F87171"
+            st.markdown(
+                f'<div class="spanel"><div class="slbl">UMPAN BALIK PESAN {ss.idx + 1}</div>'
+                f'<div class="verdict" style="color:{warna}">{"TEPAT!" if r["benar"] else "KURANG TEPAT!"} {jenis}</div>'
+                f'<div class="stats"><div><b>TINDAKANMU</b><span style="font-size:14px">{e(label_tindakan(r))}</span></div>'
+                f'<div><b>POIN KEPUTUSAN</b><span>{r["poin_keputusan"]}</span></div>'
+                f'<div><b>POIN INDIKATOR</b><span>{r["poin_indikator"]}</span></div>'
+                f'<div><b>TOTAL</b><span style="color:#2EE59D">{r["total"]}</span></div></div>'
+                + grup("✓ BENAR KAMU PILIH", "#34D399", r["benar_ind"], "ok", "✓")
+                + grup("✕ SALAH PILIH (TIDAK ADA DI PESAN)", "#F87171", r["salah"], "bad", "✕")
+                + grup("! TERLEWAT", "#FBBF24", r["terlewat"], "miss", "!")
+                + f'<div class="pj"><b style="color:#F8FAFC">Penjelasan:</b> {e(sc["penjelasan"])}</div></div>',
+                unsafe_allow_html=True,
+            )
+            habis = ss.idx + 1 >= len(ss.order)
+            if st.button("LIHAT HASIL AKHIR" if habis else "PESAN BERIKUTNYA", key="btn_lanjut"):
+                ss.idx += 1
+                ss.step = "end" if habis else "email"
+                st.rerun()
 
 
 def skor_maks(sc, catalog):
@@ -1051,58 +1967,59 @@ def halaman_hasil(skenario, catalog):
 
     kanan = kerangka("HASIL AKHIR", aktif=3, selesai_semua=True)
     with kanan:
-        meter = "".join(f'<i class="{"on" if r["benar"] else "off"}"></i>' for r in hasil)
-        baris = "".join(
-            f'<tr><td>{r["id"]}</td><td>{e(per_id[r["id"]]["subject"])}</td>'
-            f'<td>{"Phishing" if r["jenis"] == "phishing" else "Asli"}</td><td>{e(label_tindakan(r))}</td>'
-            f'<td><b style="color:#F8FAFC">{r["total"]}</b> / {skor_maks(per_id[r["id"]], catalog)}</td>'
-            f'<td class="{"okt" if r["benar"] else "badt"}">{"✓ Benar" if r["benar"] else "✕ Salah"}</td></tr>'
-            for r in hasil
-        )
-        # saran latihan dihitung dari jawaban pemain
-        hitung = {}
-        for r in hasil:
-            for k in r["terlewat"]:
-                hitung[k] = hitung.get(k, 0) + 1
-        sering = sorted(hitung, key=lambda k: -hitung[k])[:2]
-        tips = []
-        if any(not r["benar"] and r["jenis"] == "sah" for r in hasil):
-            tips.append("Kamu salah menilai <b>pesan asli</b>. Pesan dengan domain resmi yang tidak meminta data biasanya aman dibuka.")
-        if any(r.get("di_login") and r["tindakan"] == "masuk" and r["jenis"] == "phishing" for r in hasil):
-            tips.append("Kamu menekan <b>Masuk</b> di halaman login palsu. Selalu cek alamat URL sebelum mengisi apa pun.")
-        if sering:
-            tips.append("Indikator yang paling sering terlewat: " + " dan ".join(f"<b>{e(catalog[k]['label'])}</b>" for k in sering) + ".")
-        if not tips:
-            tips.append("Kerja bagus! Tetap biasakan mengecek domain dan tidak memberi data lewat link di pesan.")
-        st.markdown(
-            f'<div class="spanel"><div class="slbl">KATEGORI AKHIR</div>'
-            f'<div class="kat" style="color:{warna};filter:drop-shadow(0 0 14px {warna}88)">{kategori}</div>'
-            f'<div class="ring">Keputusan tepat <b>{n_benar} dari {len(hasil)}</b> ({persen}%) · Total skor <b>{total} dari {maks}</b></div>'
-            f'<div class="meter">{meter}</div><div class="ket">4–5 benar: Waspada · 3 benar: Setengah waspada · 0–2 benar: Berisiko</div></div>'
-            f'<div class="spanel"><div class="slbl">RINCIAN PER PESAN</div><table class="hs">'
-            f'<tr><td>SOAL</td><td>PESAN</td><td>JENIS</td><td>TINDAKAN</td><td>TOTAL</td><td>HASIL</td></tr>{baris}</table></div>'
-            f'<div class="spanel"><div class="slbl">YANG PERLU KAMU LATIH</div><ul class="tips">'
-            + "".join(f"<li>{t}</li>" for t in tips) + "</ul></div>",
-            unsafe_allow_html=True,
-        )
-        if st.button("AGEN BERIKUTNYA", key="btn_agen"):
-            # kosongkan nama dan ID untuk penguji berikutnya
-            for k in list(ss.keys()):
-                del ss[k]
-            st.rerun()
-        if st.button("ULANGI SIMULASI", key="btn_ulang"):
-            # pemain yang sama: nama tetap, ID sesi baru, urutan soal diacak ulang
-            nama = ss.nama
-            for k in list(ss.keys()):
-                del ss[k]
-            init_state(len(skenario))
-            ss.nama, ss.nama_ok, ss.step = nama, True, "email"
-            st.rerun()
+        with st.container(key="results_layout"):
+            meter = "".join(f'<i class="{"on" if r["benar"] else "off"}"></i>' for r in hasil)
+            baris = "".join(
+                f'<tr><td>{r["id"]}</td><td>{e(per_id[r["id"]]["subject"])}</td>'
+                f'<td>{"Phishing" if r["jenis"] == "phishing" else "Asli"}</td><td>{e(label_tindakan(r))}</td>'
+                f'<td><b style="color:#F8FAFC">{r["total"]}</b> / {skor_maks(per_id[r["id"]], catalog)}</td>'
+                f'<td><span class="badge {"b" if r["benar"] else "s"}">{"✓ Benar" if r["benar"] else "✕ Salah"}</span></td></tr>'
+                for r in hasil
+            )
+            # saran latihan dihitung dari jawaban pemain
+            hitung = {}
+            for r in hasil:
+                for k in r["terlewat"]:
+                    hitung[k] = hitung.get(k, 0) + 1
+            sering = sorted(hitung, key=lambda k: -hitung[k])[:2]
+            tips = []
+            if any(not r["benar"] and r["jenis"] == "sah" for r in hasil):
+                tips.append("Kamu salah menilai <b>pesan asli</b>. Pesan dengan domain resmi yang tidak meminta data biasanya aman dibuka.")
+            if any(r.get("di_login") and r["tindakan"] == "masuk" and r["jenis"] == "phishing" for r in hasil):
+                tips.append("Kamu menekan <b>Masuk</b> di halaman login palsu. Selalu cek alamat URL sebelum mengisi apa pun.")
+            if sering:
+                tips.append("Indikator yang paling sering terlewat: " + " dan ".join(f"<b>{e(catalog[k]['label'])}</b>" for k in sering) + ".")
+            if not tips:
+                tips.append("Kerja bagus! Tetap biasakan mengecek domain dan tidak memberi data lewat link di pesan.")
+            st.markdown(
+                f'<div class="spanel"><div class="slbl">KATEGORI AKHIR</div>'
+                f'<div class="kat" style="color:{warna};filter:drop-shadow(0 0 14px {warna}88)">{kategori}</div>'
+                f'<div class="ring">Keputusan tepat <b>{n_benar} dari {len(hasil)}</b> ({persen}%) · Total skor <b>{total} dari {maks}</b></div>'
+                f'<div class="meter">{meter}</div><div class="ket">4–5 benar: Waspada · 3 benar: Setengah waspada · 0–2 benar: Berisiko</div></div>'
+                f'<div class="spanel"><div class="slbl">RINCIAN PER PESAN</div><div class="table-wrap"><table class="hs">'
+                f'<tr><td>SOAL</td><td>PESAN</td><td>JENIS</td><td>TINDAKAN</td><td>TOTAL</td><td>HASIL</td></tr>{baris}</table></div></div>'
+                f'<div class="spanel"><div class="slbl">YANG PERLU KAMU LATIH</div><ul class="tips">'
+                + "".join(f"<li>{t}</li>" for t in tips) + "</ul></div>",
+                unsafe_allow_html=True,
+            )
+            if st.button("AGEN BERIKUTNYA", key="btn_agen"):
+                # kosongkan nama dan ID untuk penguji berikutnya
+                for k in list(ss.keys()):
+                    del ss[k]
+                st.rerun()
+            if st.button("ULANGI SIMULASI", key="btn_ulang"):
+                # pemain yang sama: nama tetap, ID sesi baru, urutan soal diacak ulang
+                nama = ss.nama
+                for k in list(ss.keys()):
+                    del ss[k]
+                init_state(len(skenario))
+                ss.nama, ss.nama_ok, ss.step = nama, True, "email"
+                st.rerun()
 
 
 # ---------- program utama ----------
 def main():
-    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="aset/logo-phishing.png", layout="wide")
+    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="🎣", layout="wide")
     data = load_data()
     catalog = data["indikator"]
     skenario = data["skenario"]
@@ -1125,7 +2042,8 @@ def main():
         st.markdown(CSS_TEMA + CSS_SIM + CSS_LANGKAH + CSS_ANIMASI, unsafe_allow_html=True)
         halaman_langkahkerja(skenario[st.session_state.order[0]])
         return
-    st.markdown(CSS_TEMA + CSS_ANIMASI + CSS_SIM, unsafe_allow_html=True)
+    email_css = CSS_EMAIL if step == "email" else ""
+    st.markdown(CSS_TEMA + CSS_ANIMASI + CSS_SIM + email_css, unsafe_allow_html=True)
     if step == "end":
         halaman_hasil(skenario, catalog)
     else:
