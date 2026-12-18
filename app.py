@@ -1681,6 +1681,34 @@ body:has(.st-key-email_layout) .sim-title {
 }
 .sim-err {margin-top: 8px; color: var(--danger);}
 
+/* ===== LAYOUT: kolom kiri lebar (pesan, indikator) | kolom kanan sempit (kartu, tindakan) =====
+   Kedua baris pakai lebar kolom sama + align stretch => kartu sejajar pesan, tindakan sejajar indikator */
+.st-key-email_top [data-testid="stHorizontalBlock"],
+.st-key-email_bottom [data-testid="stHorizontalBlock"] {align-items: stretch !important; gap: 24px;}
+.st-key-email_top [data-testid="stColumn"] > [data-testid="stVerticalBlock"],
+.st-key-email_bottom [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {height: 100%;}
+.st-key-email_top [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+.st-key-email_bottom [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] {flex: 1 1 auto; align-self: stretch;}
+.st-key-agent_panel [data-testid="stElementContainer"],
+.st-key-agent_panel [data-testid="stMarkdown"],
+.st-key-agent_panel [data-testid="stMarkdownContainer"],
+.st-key-message_panel [data-testid="stElementContainer"],
+.st-key-message_panel [data-testid="stMarkdown"],
+.st-key-message_panel [data-testid="stMarkdownContainer"] {height: 100%; width: 100%;}
+.st-key-agent_panel [data-testid="stMarkdown"] > div,
+.st-key-message_panel [data-testid="stMarkdown"] > div {height: 100%;}
+.st-key-agent_panel [data-testid="stMarkdownContainer"],
+.st-key-message_panel [data-testid="stMarkdownContainer"] {margin-bottom: 0 !important;}
+.st-key-message_panel .spanel {height: 100%;}
+
+.st-key-message_panel .spanel {padding: 32px 36px;}
+.st-key-message_panel .msg td {font-size: 16px; line-height: 1.7;}
+.st-key-agent_panel .idcard {align-items: center; text-align: center; justify-content: center; gap: 12px; padding: 18px;}
+.st-key-agent_panel .idrow, .st-key-agent_panel .prog {width: 100%;}
+.st-key-tindakan {display: flex; flex-direction: column; justify-content: space-between;}
+.st-key-email_bottom .st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr !important; grid-auto-rows: auto; gap: 8px !important;}
+.st-key-email_bottom .st-key-tindakan [role="radiogroup"] label {min-height: 46px;}
+
 @media (max-width: 1023px) {
     body:has(.st-key-email_layout) .block-container {padding-right: 20px !important; padding-left: 20px !important;}
     .st-key-email_layout {gap: 12px;}
@@ -1825,8 +1853,10 @@ def halaman_simulasi(sc, catalog):
     layout = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
     with layout:
         with st.container(key="email_layout"):
+            # Dua baris, kedua baris memakai lebar kolom yang SAMA supaya sejajar:
+            # baris 1 = pesan | kartu agen, baris 2 = indikator | tindakan
             with st.container(key="email_top"):
-                pesan_col, agen_col = st.columns([2.15, 1], gap="large")
+                pesan_col, agen_col = st.columns([2.6, 1], gap="large")
                 with pesan_col:
                     with st.container(key="message_panel"):
                         st.markdown(panel_pesan(sc), unsafe_allow_html=True)
@@ -1835,7 +1865,9 @@ def halaman_simulasi(sc, catalog):
                         st.markdown(kartu_agen(), unsafe_allow_html=True)
 
             with st.container(key="email_bottom"):
-                aksi_col, indikator_col = st.columns([1, 2.15], gap="large")
+                indikator_col, aksi_col = st.columns([2.6, 1], gap="large")
+                with indikator_col:
+                    dipilih = panel_indikator(sc, catalog)
                 with aksi_col:
                     with st.container(key="tindakan"):
                         aksi = st.radio(
@@ -1848,8 +1880,6 @@ def halaman_simulasi(sc, catalog):
                         kirim = st.button("KIRIM JAWABAN", key="btn_kirim")
                     if ss.get("sim_error"):
                         st.markdown('<div class="sim-err">Pilih tindakanmu dulu sebelum mengirim.</div>', unsafe_allow_html=True)
-                with indikator_col:
-                    dipilih = panel_indikator(sc, catalog)
 
             if kirim:
                 if aksi is None:
@@ -2019,7 +2049,7 @@ def halaman_hasil(skenario, catalog):
 
 # ---------- program utama ----------
 def main():
-    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon = "aset/logo-phishing.png", layout="wide")
+    st.set_page_config(page_title="PhisX - Phishing Detective", page_icon="aset/logo-phishing.png", layout="wide")
     data = load_data()
     catalog = data["indikator"]
     skenario = data["skenario"]
