@@ -1,6 +1,7 @@
 import html
 import json
 import random
+import time
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -10,6 +11,7 @@ import streamlit as st
 BASE = Path(__file__).parent
 DATA_FILE = BASE / "data" / "scenarios.json"
 LOG_FILE = BASE / "logs" / "hasil.csv"
+BATAS_DIAM_MENIT = 10  # tidak ada aktivitas selama ini -> sesi direset ke beranda
 
 EMAIL_LABELS = {
     "abaikan": "Abaikan pesan",
@@ -35,13 +37,30 @@ LOGIN_POINTS = {
 BATAS_BENAR = 3  # poin keputusan minimal agar dianggap BENAR
 
 # ---------- data, state, log ----------
+def data_sah(data):
+    """Cek bentuk scenarios.json: ada 'indikator' dan 'skenario', tiap skenario punya kunci wajib."""
+    if not isinstance(data, dict):
+        return False
+    if not isinstance(data.get("indikator"), dict) or not data["indikator"]:
+        return False
+    sk = data.get("skenario")
+    if not isinstance(sk, list) or not sk:
+        return False
+    wajib = {"id", "is_phishing", "indicators"}
+    return all(isinstance(x, dict) and wajib <= set(x) for x in sk)
+
+
 def load_data():
     try:
         with open(DATA_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
+            data = json.load(f)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         st.error("File skenario hilang atau rusak. Pastikan ada data/scenarios.json.")
         st.stop()
+    if not data_sah(data):
+        st.error("Isi data/scenarios.json tidak lengkap (butuh 'indikator' dan 'skenario' yang berisi). Periksa filenya.")
+        st.stop()
+    return data
 
 
 def init_state(n):
@@ -60,14 +79,13 @@ def init_state(n):
 
 
 def write_log(sc_id, titik, tindakan, skor, hasil):
+    # Kalau berkas log tidak bisa ditulis (izin, disk penuh, dsb), simulasi tetap jalan.
     try:
         LOG_FILE.parent.mkdir(exist_ok=True)
         baru = not LOG_FILE.exists()
-
         with open(LOG_FILE, "a", encoding="utf-8") as f:
             if baru:
                 f.write("waktu,nama_pengguna,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
-
             waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             nama = st.session_state.get("nama", "Tidak diketahui")
 
@@ -75,13 +93,25 @@ def write_log(sc_id, titik, tindakan, skor, hasil):
                 f"{waktu},{nama},{st.session_state.sid},"
                 f"{sc_id},{titik},{tindakan},{skor},{hasil}\n"
             )
+    except OSError:
+        st.session_state.log_gagal = True
 
-    except Exception as e:
-        st.error(f"Error writing to log file: {e}")
 
-
-        waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        f.write(f"{waktu},{st.session_state.sid},{sc_id},{titik},{tindakan},{skor},{hasil}\n")
+def cek_sesi_habis(n_skenario):
+    """Batas waktu diam: kalau tidak ada interaksi > BATAS_DIAM_MENIT, progres dihapus dan kembali ke beranda.
+    Streamlit hanya berjalan saat ada interaksi, jadi pengecekan terjadi pada klik berikutnya."""
+    ss = st.session_state
+    sekarang = time.time()
+    akhir = ss.get("aktif_terakhir")
+    ss.aktif_terakhir = sekarang
+    if akhir is None or ss.get("step") in (None, "home", "end"):
+        return
+    if sekarang - akhir > BATAS_DIAM_MENIT * 60:
+        for k in list(ss.keys()):
+            del ss[k]
+        init_state(n_skenario)
+        ss.aktif_terakhir = sekarang
+        ss.sesi_habis = True
 
 
 # ---------- logika scoring ----------
@@ -2069,8 +2099,13 @@ def main():
     catalog = data["indikator"]
     skenario = data["skenario"]
     init_state(len(skenario))
+    cek_sesi_habis(len(skenario))
     for k, v in {"nama": "", "nama_ok": False, "nama_error": False, "nav": 0, "err_n": 0, "sim_error": False}.items():
         st.session_state.setdefault(k, v)
+    if st.session_state.pop("sesi_habis", False):
+        st.toast(f"Sesi berakhir karena tidak ada aktivitas lebih dari {BATAS_DIAM_MENIT} menit. Silakan mulai lagi.", icon="⏱️")
+    if st.session_state.pop("log_gagal", False):
+        st.toast("Hasil belum bisa dicatat ke berkas log, tetapi simulasi tetap bisa dilanjutkan.", icon="⚠️")
 
     step = st.session_state.step
     if step in ("home", "nama"):
