@@ -36,7 +36,7 @@ LOGIN_POINTS = {
 }
 BATAS_BENAR = 3  # poin keputusan minimal agar dianggap BENAR
 
-# ---------- data, state, log ----------
+# data, state, log
 def data_sah(data):
     """Cek bentuk scenarios.json: ada 'indikator' dan 'skenario', tiap skenario punya kunci wajib."""
     if not isinstance(data, dict):
@@ -71,7 +71,7 @@ def init_state(n):
         st.session_state.order = random.sample(range(n), n)
         st.session_state.results = []
         st.session_state.cur = {}
-    # kalau jumlah soal di scenarios.json berubah (mis. 3 -> 5), susun ulang urutannya
+    # kalau jumlah soal di scenarios.json berubah, susun ulang urutannya
     if len(st.session_state.get("order", [])) != n:
         st.session_state.order = random.sample(range(n), n)
         st.session_state.idx = 0
@@ -114,7 +114,7 @@ def cek_sesi_habis(n_skenario):
         ss.sesi_habis = True
 
 
-# ---------- logika scoring ----------
+# logika scoring
 def hitung_indikator(sc, catalog, dipilih):
     ada = set(sc["indicators"])
     dipilih = set(dipilih)
@@ -143,11 +143,8 @@ def selesai(sc, poin_keputusan, tindakan_akhir):
     st.session_state.step = "feedback"
     st.rerun()
 
+# Tampilan untuk halaman utama dan halaman pengisian data
 
-# =====================================================================
-# TAMPILAN BARU: BERANDA DAN HALAMAN NAMA (dari gabungan_utama_nama.py)
-# TEMA (font, warna, latar, header, tombol, ID card) - tanpa gerakan
-# =====================================================================
 CSS_TEMA = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800;900&display=swap');
@@ -243,10 +240,7 @@ CSS_TEMA = """
 </style>
 """
 
-
-# =====================================================================
-# ANIMASI (salinan yang sama juga ada di file terpisah animasi.py)
-# =====================================================================
+# Animasi untuk perpindahan antar halaman 
 CSS_ANIMASI = """
 <style>
 /* latar kotak-kotak bergerak ke samping */
@@ -379,10 +373,7 @@ def pindah_halaman(tujuan):
     st.session_state.step = tujuan
     st.session_state.nav += 1
 
-
-# =====================================================================
-# KOMPONEN (ikon, header, penanda langkah, ID card)
-# =====================================================================
+# Komponen buat gambar menggunakan SVG
 HOOK = (
     '<svg aria-hidden="true" width="28" height="56" viewBox="0 0 28 56" style="display:block">'
     '<path d="M14 0V36" stroke="#F8FAFC" stroke-width="2.5" fill="none"/>'
@@ -446,10 +437,7 @@ def kartu_id(nama, sid):
         f'<div class="idrow"><span class="l">ID SESI</span>{id_html}</div></div></div>'
     )
 
-
-# =====================================================================
-# HALAMAN UTAMA
-# =====================================================================
+# Halaman Utama
 # CSS khusus halaman ini (dipasang oleh main() hanya di beranda dan halaman nama)
 CSS_UTAMA = """
 <style>
@@ -570,7 +558,7 @@ CSS_NAMA = """
 
 def halaman_nama():
     info_cek_data()
-    animasi_masuk()  # animasi pergantian halaman (lihat animasi.py)
+    animasi_masuk()  # animasi pergantian halaman
     ss = st.session_state
     header(dengan_kode=False)
     st.markdown(langkah_ke(0), unsafe_allow_html=True)
