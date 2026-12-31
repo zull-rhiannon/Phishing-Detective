@@ -5,6 +5,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
+import re
 
 import streamlit as st
 
@@ -27,11 +28,11 @@ LOGIN_LABELS = {
 }
 # Kunci True = skenario phishing, False = skenario sah
 EMAIL_POINTS = {
-    True: {"abaikan": 3, "laporkan": 5, "verifikasi": 4, "klik_link": 0},  # verifikasi 5 -> 4
-    False: {"abaikan": 1, "laporkan": 0, "verifikasi": 2, "klik_link": 3},  # verifikasi 3 -> 2
+    True: {"abaikan": 3, "laporkan": 5, "verifikasi": 4, "klik_link": 0},  
+    False: {"abaikan": 1, "laporkan": 0, "verifikasi": 2, "klik_link": 3},
 }
 LOGIN_POINTS = {
-    True: {"masuk": 0, "tutup": 3, "periksa_url": 4, "laporkan": 5},
+    True: {"masuk": -1, "tutup": 3, "periksa_url": 4, "laporkan": 5},
     False: {"masuk": 3, "tutup": 1, "periksa_url": 3, "laporkan": 0},
 }
 BATAS_BENAR = 3  # poin keputusan minimal agar dianggap BENAR
@@ -78,7 +79,7 @@ def init_state(n):
         st.session_state.results = []
 
 
-def write_log(sc_id, titik, tindakan, skor, hasil):
+def write_log(nama_pengguna, sc_id, titik, tindakan, skor, hasil):
     # Kalau berkas log tidak bisa ditulis (izin, disk penuh, dsb), simulasi tetap jalan.
     try:
         LOG_FILE.parent.mkdir(exist_ok=True)
@@ -87,10 +88,8 @@ def write_log(sc_id, titik, tindakan, skor, hasil):
             if baru:
                 f.write("waktu,nama_pengguna,id_sesi,id_skenario,titik,tindakan,skor,hasil\n")
             waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            nama = st.session_state.get("nama", "Tidak diketahui")
-
             f.write(
-                f"{waktu},{nama},{st.session_state.sid},"
+                f"{waktu},{nama_pengguna},{st.session_state.sid},"
                 f"{sc_id},{titik},{tindakan},{skor},{hasil}\n"
             )
     except OSError:
@@ -557,14 +556,13 @@ CSS_NAMA = """
 
 
 def halaman_nama():
-    info_cek_data()
     animasi_masuk()  # animasi pergantian halaman
     ss = st.session_state
     header(dengan_kode=False)
     st.markdown(langkah_ke(0), unsafe_allow_html=True)
     st.markdown(
         '<div class="phisx-title glowtitle">AYO DAFTARKAN DIRI JADI DETEKTIF<span class="cursor">_</span></div>'
-        '<div class="sub2">Masukkan namamu lalu mulai menilai pesan simulasi. '
+        '<div class="sub2">Masukkan kode pesertamu lalu mulai menilai pesan simulasi. '
         '<span class="hl">Tidak ada data asli yang diminta.</span></div>',
         unsafe_allow_html=True,
     )
@@ -593,30 +591,32 @@ def halaman_nama():
             return
 
         with st.container(key=f"kartu_nama_{ss.nav}"):
-            st.markdown('<div class="lbl">NAMA KAMU</div>', unsafe_allow_html=True)
+            st.markdown('<div class="lbl">KODE PESERTA</div>', unsafe_allow_html=True)
             isi = st.text_input(
-                "Nama kamu", key="input_nama", max_chars=40, placeholder="Nama kamu",
+                "Kode peserta", key="input_nama", max_chars=20, placeholder="Contoh: Tester01", help="Hanya kode peserta, tanpa nama asli. Jawabanmu dicatat dengan kode itu dan ID acak.",
                 label_visibility="collapsed",
             )
             # baris error selalu ada (disembunyikan kalau tidak error) agar tinggi form tetap
             if ss.nama_error:
                 getar_kolom_nama()
-                st.markdown(f'<div class="errmsg" role="alert">{ALERT}Nama tidak boleh kosong.</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="errmsg" role="alert">{ALERT}Kode peserta tidak valid, minta operator untuk memastikan kode yang dimasukkan.</div>', unsafe_allow_html=True)
             else:
                 st.markdown('<style></style>', unsafe_allow_html=True)
-                st.markdown(f'<div class="errmsg sembunyi" aria-hidden="true">{ALERT}Nama tidak boleh kosong.</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="errmsg sembunyi" aria-hidden="true">{ALERT}Kode peserta tidak boleh kosong.</div>', unsafe_allow_html=True)
             st.markdown(
-                f'<div class="help">{LOCK}<span>Nama hanya untuk tampilan. Jawabanmu dicatat tanpa nama, hanya ID acak.</span></div>',
+                f'<div class="help">{LOCK}<span>Cukup kode peserta, tanpa nama asli. Jawabanmu dicatat dengan kode itu dan ID acak.</span></div>',
                 unsafe_allow_html=True,
             )
             if st.button("MASUK", key="btn_masuk"):
-                if not isi.strip():
+                kode = isi.strip()
+                cocok = re.fullmatch(r"tester(\d{1,7})", kode, re.IGNORECASE)
+                if not cocok or not 1 <= int(cocok.group(1)) <= 1_000_000:
                     ss.nama_error = True
                     ss.err_n += 1
                 else:
-                    ss.nama = isi.strip()  # hanya untuk tampilan, tidak masuk log
+                    ss.nama = f"Tester{int(cocok.group(1)):02d}"  # dirapikan: Tester01, Tester100, Tester1000000
                     ss.nama_error = False
-                    ss.nama_ok = True  # ID sesi (ss.sid) sudah dibuat di init_state
+                    ss.nama_ok = True
                 st.rerun()
             if st.button("← Kembali", key="btn_kembali"):
                 pindah_halaman("home")
@@ -700,15 +700,6 @@ def pratinjau_pesan(sc):
     return panel_pesan(sc)
 
 
-def info_cek_data():
-    """SEMENTARA untuk cek: menampilkan file skenario yang dibaca dan jumlah soalnya. Hapus kalau sudah beres."""
-    try:
-        d = json.load(open(DATA_FILE, encoding="utf-8"))
-        ids = ", ".join(x.get("id", "?") for x in d.get("skenario", []))
-        n = len(d.get("skenario", []))
-    except Exception as e:
-        ids, n = f"gagal dibaca: {e}", 0
-        
 def halaman_langkahkerja(sc):
     # simulasi pesan pertama tampil diblur di belakang pop-up
     with st.container(key="sim_blur"):
@@ -1921,7 +1912,7 @@ def halaman_simulasi(sc, catalog):
                 ss.sim_error = False
                 benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
                 poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
-                write_log(sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+                write_log(ss.nama, sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
                 ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
                 if aksi == "klik_link":
                     ss.step = "login"
@@ -1961,7 +1952,7 @@ def halaman_login_palsu(sc):
                     st.rerun()
                 ss.sim_error = False
                 poin = LOGIN_POINTS[sc["is_phishing"]][aksi]
-                write_log(sc["id"], "halaman_login", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+                write_log(ss.nama, sc["id"], "halaman_login", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
                 selesai(sc, poin, aksi)
             if ss.get("sim_error"):
                 st.markdown('<div class="sim-err">Pilih tindakanmu dulu.</div>', unsafe_allow_html=True)
