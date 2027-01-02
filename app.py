@@ -327,16 +327,9 @@ def animasi_masuk():
 @keyframes pudar{n} {{from {{opacity: 0; transform: translateY(-10px)}} to {{opacity: 1; transform: none}}}}
 @keyframes naik{n} {{from {{opacity: 0; transform: translateY(24px)}} to {{opacity: 1; transform: none}}}}
 @keyframes geserkanan{n} {{from {{opacity: 0; transform: translateX(70px)}} to {{opacity: 1; transform: none}}}}
-@keyframes jatuh{n} {{
-0% {{transform: translateY(-115%) rotate(0deg); opacity: 0}}
-12% {{opacity: 1}}
-38% {{transform: translateY(0) rotate(0deg)}}
-52% {{transform: translateY(0) rotate(5deg)}}
-66% {{transform: translateY(0) rotate(-3.5deg)}}
-79% {{transform: translateY(0) rotate(2deg)}}
-90% {{transform: translateY(0) rotate(-0.8deg)}}
-100% {{transform: translateY(0) rotate(0deg); opacity: 1}}
-}}
+@keyframes muncul{n} {{0% {{opacity: 0; transform: translateY(26px) scale(.96)}} 30% {{opacity: 1}} 100% {{opacity: 1; transform: none}}}}
+@keyframes buka{n} {{from {{clip-path: inset(-40px -40px 100% -40px)}} to {{clip-path: inset(-40px -40px -40px -40px)}}}}
+@keyframes scan{n} {{0% {{top: 0; opacity: 0}} 10%,90% {{opacity: 1}} 100% {{top: 100%; opacity: 0}}}}
 .kilau-atas {{animation: kilau{n} 1.3s ease-out .1s 1 both;}}
 .phisx-title, .sub2 {{animation: pudar{n} .9s ease-out both;}}
 .phisx-title.glowtitle {{animation: pudar{n} .9s ease-out both, textshine 4s ease-in-out infinite, titleglow 3s ease-in-out infinite;}}
@@ -344,7 +337,9 @@ def animasi_masuk():
 .steps {{animation: pudar{n} .7s ease-out both;}}
 .phisx-panel {{animation: naik{n} .8s ease-out .15s both;}}
 .phisx-text, .phisx-note {{animation: pudar{n} .8s ease-out .3s both;}}
-.hang {{animation: jatuh{n} 1.9s cubic-bezier(.3,.7,.4,1) .1s both;}}
+.hang {{position: relative; width: 100%; max-width: 260px; margin: 0 auto; animation: muncul{n} 1s ease-out .1s both;}}
+.hang .idcard {{animation: buka{n} .9s ease-in-out .15s both;}}
+.hang::after {{content: ""; position: absolute; left: -14px; right: -14px; height: 3px; opacity: 0; pointer-events: none; background: #38BDF8; box-shadow: 0 0 16px 3px rgba(56,189,248,.8); animation: scan{n} .9s ease-in-out .15s both;}}
 [class*="st-key-kartu_nama"] {{animation: geserkanan{n} .8s cubic-bezier(.2,.8,.3,1) .25s both;}}
 </style><div class="kilau-atas"></div>""",
         unsafe_allow_html=True,
@@ -373,11 +368,6 @@ def pindah_halaman(tujuan):
     st.session_state.nav += 1
 
 # Komponen buat gambar menggunakan SVG
-HOOK = (
-    '<svg aria-hidden="true" width="28" height="56" viewBox="0 0 28 56" style="display:block">'
-    '<path d="M14 0V36" stroke="#F8FAFC" stroke-width="2.5" fill="none"/>'
-    '<circle cx="14" cy="45" r="8" fill="none" stroke="#F8FAFC" stroke-width="2.5"/></svg>'
-)
 AVATAR = (
     '<svg role="img" aria-label="Siluet detektif dengan kaca pembesar" width="64" height="64" viewBox="0 0 64 64">'
     '<circle cx="30" cy="22" r="11" fill="#CBD5E1"/><path d="M8 58q0 -22 22 -22t22 22z" fill="#CBD5E1"/>'
@@ -396,12 +386,12 @@ ALERT = (
 )
 
 
-def header(dengan_kode=True):
+def header(dengan_kode=True, agen=""):
     """Header PHISX. dengan_kode=True menampilkan K01 di tengah."""
     kode = '<span class="kode">K01</span>' if dengan_kode else ""
     st.markdown(
         f'<div class="phisx-header"><span class="logo neon">PHISX</span>{kode}'
-        '<span class="sub">PHISHING DETECTIVE</span></div>',
+        f'<span class="sub">PHISHING DETECTIVE{" · " + html.escape(agen.upper()) if agen else ""}</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -430,7 +420,7 @@ def kartu_id(nama, sid):
         status = '<span class="idstat"><span class="dot kuning"></span>Menunggu nama</span>'
         id_html = '<span class="v kosong">-</span>'
     return (
-        f'<div class="hang">{HOOK}<div class="idcard">'
+        f'<div class="hang"><div class="idcard">'
         f'<span class="idtitle">PHISX AGENT</span><div class="avatar">{AVATAR}</div>'
         f'<span class="idname">{nama_tampil}</span>{status}'
         f'<div class="idrow"><span class="l">ID SESI</span>{id_html}</div></div></div>'
@@ -1322,483 +1312,80 @@ body {
 """
 CSS_EMAIL = """
 <style>
-:root {
-    --bg: #0B1120;
-    --bg-grid: rgba(56,189,248,0.04);
-    --surface-1: #111A2E;
-    --surface-2: #16223A;
-    --border: rgba(148,163,184,0.16);
-    --border-strong: rgba(148,163,184,0.28);
-    --text: #E6EDF7;
-    --text-muted: #8FA3BF;
-    --accent: #34F5A0;
-    --accent-2: #38BDF8;
-    --danger: #F87171;
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --radius-sm: 10px;
-    --shadow-card: 0 8px 30px rgba(0,0,0,0.35);
-}
+.block-container {max-width: 1376px !important; padding: 8px 32px 24px !important;}
+.steps {margin: 14px auto 16px;}
+.st-key-sim_kiri, .st-key-sim_profil, .st-key-sim_tautan, .st-key-sim_aksi {background: #131C31; border: 1px solid #293548; border-radius: 20px; padding: 16px; gap: 8px !important;}
+.st-key-sim_kanan {gap: 14px !important;}
+.sim-h {font: 700 12px 'JetBrains Mono', monospace; letter-spacing: .1em; color: #38BDF8;}
+.sim-m {font: 500 12px 'JetBrains Mono', monospace; letter-spacing: .08em; color: #94A3B8;}
+.sim-nilai {font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #F8FAFC; overflow-wrap: anywhere; margin-top: 2px;}
+.sim-url {font: 500 13px/1.7 'JetBrains Mono', monospace; color: #38BDF8; background: #0B1120; border: 1px solid #293548; border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere;}
 
-/* Email simulation scope: keep the background decorative and behind content. */
-html:has(.st-key-email_layout),
-body:has(.st-key-email_layout),
-body:has(.st-key-email_layout) [data-testid="stAppViewContainer"],
-body:has(.st-key-email_layout) [data-testid="stMain"],
-body:has(.st-key-email_layout) section.main {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-}
-body:has(.st-key-email_layout) .stApp::before {
-    z-index: 0;
-    opacity: .22;
-    background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-    animation: none !important;
-}
-body:has(.st-key-email_layout) [data-testid="stAppViewContainer"],
-body:has(.st-key-email_layout) [data-testid="stMain"],
-body:has(.st-key-email_layout) section.main {
-    position: relative;
-    z-index: 1;
-    background: transparent;
-}
-body:has(.st-key-email_layout) .block-container {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 1248px !important;
-    height: auto !important;
-    min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    display: block !important;
-    padding: 8px 24px 18px !important;
-}
-body:has(.st-key-email_layout) .phisx-header {
-    min-height: 64px;
-    padding: 0;
-    margin: 0;
-    border-bottom: 1px solid var(--border);
-}
-body:has(.st-key-email_layout) .phisx-header .logo {
-    color: var(--accent);
-    font-family: Montserrat, sans-serif;
-    font-size: 20px;
-}
-body:has(.st-key-email_layout) .phisx-header .sub {color: var(--text-muted); font-size: 11px;}
-body:has(.st-key-email_layout) .phisx-header .kode {
-    color: var(--accent-2);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 16px;
-    text-shadow: 0 0 8px rgba(56,189,248,.22);
-    animation: none !important;
-}
-body:has(.st-key-email_layout) .neon {text-shadow: none; animation: none !important;}
-body:has(.st-key-email_layout) .steps {
-    gap: 14px;
-    margin: 22px auto 0;
-}
-body:has(.st-key-email_layout) .steps .stp {
-    gap: 7px;
-    color: var(--text-muted);
-    font-size: 11px;
-}
-body:has(.st-key-email_layout) .steps .stp.on {color: var(--accent-2);}
-body:has(.st-key-email_layout) .steps .stp.done {color: var(--accent);}
-body:has(.st-key-email_layout) .steps .ln {width: 36px; background: var(--border-strong);}
-body:has(.st-key-email_layout) .steps .dot {width: 7px; height: 7px; box-shadow: none;}
-body:has(.st-key-email_layout) .sim-title {
-    margin: 20px 0 24px;
-    color: var(--accent);
-    font-family: Montserrat, sans-serif;
-    font-size: 34px;
-    font-weight: 800;
-    line-height: 1.2;
-    text-shadow: 0 0 12px rgba(52,245,160,.25);
-    background: none;
-    -webkit-text-fill-color: var(--accent);
-    animation: none !important;
-}
-.st-key-email_layout {display: flex; flex-direction: column; gap: 14px; min-width: 0;}
-.st-key-email_top, .st-key-email_bottom {width: 100%; min-width: 0;}
-.st-key-email_top [data-testid="stHorizontalBlock"],
-.st-key-email_bottom [data-testid="stHorizontalBlock"] {
-    align-items: stretch;
-    gap: 20px;
-}
-.st-key-email_top [data-testid="column"],
-.st-key-email_bottom [data-testid="column"] {min-width: 0;}
-.st-key-email_top [data-testid="column"] > div,
-.st-key-email_bottom [data-testid="column"] > div {height: 100%;}
-.st-key-message_panel, .st-key-agent_panel, .st-key-tindakan, .st-key-indicator_panel {
-    box-sizing: border-box;
-    height: 100%;
-    min-width: 0;
-    border-radius: var(--radius-lg);
-}
-.st-key-message_panel .spanel {
-    box-sizing: border-box;
-    min-height: 0;
-    height: 100%;
-    margin: 0;
-    padding: 28px 30px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-1);
-    box-shadow: var(--shadow-card);
-}
-.st-key-message_panel .slbl,
-.st-key-indicator_panel .slbl,
-.st-key-tindakan [data-testid="stWidgetLabel"] p {
-    color: var(--text-muted) !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    letter-spacing: .08em !important;
-    line-height: 1.35;
-}
-.st-key-message_panel .slbl {margin: 0 0 8px;}
-.st-key-message_panel .msg {table-layout: fixed;}
-.st-key-message_panel .msg td {
-    padding: 9px 8px;
-    border-bottom: 1px solid var(--border) !important;
-    color: var(--text);
-    font-size: 15px;
-    line-height: 1.55;
-    text-shadow: none;
-    overflow-wrap: anywhere;
-}
-.st-key-message_panel .msg tr:last-child td {border-bottom: 0 !important;}
-.st-key-message_panel .msg td.k {
-    width: 96px;
-    color: var(--text-muted);
-    font-size: 12px;
-    letter-spacing: .08em;
-}
-.st-key-message_panel .msg .link {
-    display: inline-block;
-    max-width: 100%;
-    padding: 7px 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    color: var(--accent-2);
-    font-size: 12px;
-    line-height: 1.45;
-    text-shadow: none;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-.st-key-message_panel .att {
-    max-width: 100%;
-    background: var(--surface-2);
-    border-color: var(--border);
-    color: var(--text);
-    overflow-wrap: anywhere;
-}
-.st-key-agent_panel {
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-}
-.st-key-agent_panel .hang {width: 100%; height: 100%;}
-.st-key-agent_panel .idcard {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    min-height: 100%;
-    justify-content: center;
-    gap: 10px;
-    padding: 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-1);
-    box-shadow: var(--shadow-card);
-    transition: border-color 180ms ease, transform 180ms ease;
-}
-.st-key-agent_panel .idcard:hover {border-color: var(--border-strong); transform: translateY(-1px);}
-.st-key-agent_panel .idtitle {color: var(--accent-2); font-size: 11px; letter-spacing: .12em;}
-.st-key-agent_panel .avatar {
-    width: 72px;
-    height: 72px;
-    flex: none;
-    border-color: var(--accent);
-    background: var(--surface-2);
-    box-shadow: 0 0 15px rgba(52,245,160,.16);
-}
-.st-key-agent_panel .avatar svg {width: 50px; height: 50px;}
-.st-key-agent_panel .idname {color: var(--text); font-size: 20px;}
-.st-key-agent_panel .idstat.ok {color: var(--text-muted);}
-.st-key-agent_panel .idstat .dot.hijau {background: var(--accent); box-shadow: none;}
-.st-key-agent_panel .idrow {padding-top: 9px; border-top-color: var(--border);}
-.st-key-agent_panel .idrow .l {color: var(--text-muted); font-size: 11px;}
-.st-key-agent_panel .idrow .v {color: var(--accent-2); font-size: 13px; letter-spacing: .12em;}
-.st-key-agent_panel .prog {margin-top: 0;}
-.st-key-agent_panel .prog .t {margin-bottom: 6px; color: var(--text-muted);}
-.st-key-agent_panel .prog .bar {height: 8px; background: var(--surface-2);}
-.st-key-agent_panel .prog .bar i {background: linear-gradient(90deg, var(--accent), var(--accent-2));}
-.st-key-tindakan, .st-key-indicator_panel {
-    min-height: 0;
-    padding: 18px;
-    border: 1px solid var(--border);
-    background: var(--surface-1);
-    box-shadow: var(--shadow-card);
-}
-.st-key-tindakan [data-testid="stWidgetLabel"] {margin-bottom: 10px;}
-.st-key-tindakan [data-testid="stWidgetLabel"] p {margin: 0;}
-.st-key-tindakan [role="radiogroup"] {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-rows: 1fr;
-    gap: 10px !important;
-    width: 100% !important;
-}
-.st-key-tindakan [role="radiogroup"] label,
-.st-key-tindakan [role="radio"] {
-    box-sizing: border-box;
-    display: flex !important;
-    align-items: center;
-    min-width: 0;
-    min-height: 56px;
-    height: 100%;
-    margin: 0;
-    padding: 10px 12px !important;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-.st-key-tindakan [role="radiogroup"] label:hover,
-.st-key-tindakan [role="radio"]:hover {border-color: var(--border-strong); transform: translateY(-1px);}
-.st-key-tindakan [role="radiogroup"] label:has(input:checked),
-.st-key-tindakan [role="radio"][aria-checked="true"] {
-    border-color: var(--accent);
-    background: rgba(52,245,160,.08);
-}
-.st-key-tindakan [role="radiogroup"] p,
-.st-key-tindakan [role="radio"] p {
-    margin: 0;
-    color: var(--text) !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 600;
-    line-height: 1.3;
-}
-.st-key-tindakan input:focus-visible,
-.st-key-tindakan [role="radio"]:focus-visible,
-.st-key-indicator_grid button:focus-visible,
-.st-key-btn_kirim button:focus-visible {
-    outline: 2px solid var(--accent-2) !important;
-    outline-offset: 2px !important;
-}
-.st-key-btn_kirim, .st-key-btn_kirim .stButton, .st-key-btn_kirim button {width: 100%;}
-.st-key-btn_kirim {margin-top: 16px;}
-.st-key-btn_kirim .stButton > button {
-    width: 100%;
-    min-width: 0;
-    min-height: 52px;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--accent) !important;
-    box-shadow: 0 4px 14px rgba(52,245,160,.14);
-    animation: none !important;
-    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-.st-key-btn_kirim .stButton > button::after {display: none;}
-.st-key-btn_kirim .stButton > button * {
-    color: #062014 !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    letter-spacing: .1em !important;
-}
-.st-key-btn_kirim .stButton > button:hover:not(:disabled) {
-    background: #5BFFB4 !important;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(52,245,160,.2);
-}
-.st-key-btn_kirim .stButton > button:disabled {opacity: .5; cursor: not-allowed;}
-.st-key-indicator_panel .slbl {margin: 0 0 12px;}
-.st-key-indicator_grid [data-testid="stHorizontalBlock"] {
-    align-items: stretch;
-    gap: 10px;
-    margin-bottom: 8px;
-}
-.st-key-indicator_grid [data-testid="column"] {min-width: 0;}
-.st-key-indicator_grid [data-testid="stElementContainer"] {height: 100%; margin: 0;}
-.st-key-indicator_grid .stButton,
-.st-key-indicator_grid .stButton > button {width: 100%; height: 100%;}
-.st-key-indicator_grid .stButton > button {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    min-height: 56px;
-    padding: 9px 11px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-2) !important;
-    box-shadow: none !important;
-    animation: none !important;
-    justify-content: flex-start;
-    text-align: left;
-    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-.st-key-indicator_grid .stButton > button::before {
-    content: "";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    box-sizing: border-box;
-    border: 1px solid var(--text-muted);
-    border-radius: 4px;
-    color: #062014;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    font-weight: 700;
-}
-.st-key-indicator_grid [class*="st-key-del_"] .stButton > button::before {
-    content: "✓";
-    border-color: var(--accent);
-    background: var(--accent);
-}
-.st-key-indicator_grid [class*="st-key-del_"] .stButton > button p::first-letter {font-size: 0 !important;}
-.st-key-indicator_grid .stButton > button::after {display: none;}
-.st-key-indicator_grid .stButton > button p {
-    margin: 0;
-    white-space: normal;
-    text-align: left;
-    line-height: 1.3;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0 !important;
-    color: var(--text) !important;
-    overflow-wrap: anywhere;
-}
-.st-key-indicator_grid [class*="st-key-pil_"] .stButton > button:hover {
-    border-color: var(--border-strong) !important;
-    background: #1B2A44 !important;
-    transform: translateY(-1px);
-}
-.st-key-indicator_grid [class*="st-key-del_"] .stButton > button {
-    border-color: var(--accent) !important;
-    background: rgba(52,245,160,.08) !important;
-}
-.st-key-indicator_grid [class*="st-key-del_"] .stButton > button p {color: var(--text) !important;}
-.st-key-indicator_grid [class*="st-key-del_"] .stButton > button:hover {
-    border-color: var(--accent) !important;
-    background: rgba(52,245,160,.14) !important;
-    transform: translateY(-1px);
-}
-.sim-err {margin-top: 8px; color: var(--danger);}
+/* kotak pesan putih dengan garis neon hijau yang tenang */
+.mail {display: flex; flex-direction: column; min-height: max(520px, calc(100vh - 160px)); background: #FFFFFF; color: #0F172A; border: 1.5px solid #2EE59D; border-radius: 20px; box-shadow: 0 0 14px rgba(46,229,157,.22); font-family: 'Plus Jakarta Sans', sans-serif;}
+.mail-top {display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid #E2E8F0; font-weight: 700; font-size: 15px;}
+.mail-top small {font: 500 12px 'JetBrains Mono', monospace; letter-spacing: .08em; color: #475569;}
+.mail-isi {padding: 24px 36px;}
+.mail-dari {display: flex; align-items: center; gap: 14px;}
+.mail-av {flex: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #E0F2FE; color: #0369A1; border: 1px solid #0369A1; font: 700 20px 'Space Grotesk', sans-serif;}
+.mail-nama {font-size: 17px; font-weight: 700;}
+.mail-alamat {font-size: 14px; color: #475569; overflow-wrap: anywhere;}
+.mail-subjek {font-size: 25px; font-weight: 700; line-height: 1.35; padding: 20px 0 16px; margin-bottom: 20px; border-bottom: 1px solid #E2E8F0;}
+.mail-teks {font-size: 18px; line-height: 1.75; max-width: 68ch; overflow-wrap: anywhere;}
+.mail-tombol {display: inline-block; margin-top: 22px; padding: 13px 24px; border-radius: 12px; background: #0369A1; color: #FFFFFF; font: 700 16px 'Space Grotesk', sans-serif; letter-spacing: .04em;}
+.mail-lampiran {display: inline-block; margin-top: 18px; padding: 8px 14px; border-radius: 10px; background: #F1F5F9; border: 1px solid #CBD5E1; font: 500 13px 'JetBrains Mono', monospace;}
 
-/* ===== LAYOUT: kolom kiri lebar (pesan, indikator) | kolom kanan sempit (kartu, tindakan) =====
-   Kedua baris pakai lebar kolom sama + align stretch => kartu sejajar pesan, tindakan sejajar indikator */
-.st-key-email_top [data-testid="stHorizontalBlock"],
-.st-key-email_bottom [data-testid="stHorizontalBlock"] {align-items: stretch !important; gap: 24px;}
-.st-key-email_top [data-testid="stColumn"] > [data-testid="stVerticalBlock"],
-.st-key-email_bottom [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {height: 100%;}
-.st-key-email_top [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
-.st-key-email_bottom [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] {flex: 1 1 auto; align-self: stretch;}
-.st-key-agent_panel [data-testid="stElementContainer"],
-.st-key-agent_panel [data-testid="stMarkdown"],
-.st-key-agent_panel [data-testid="stMarkdownContainer"],
-.st-key-message_panel [data-testid="stElementContainer"],
-.st-key-message_panel [data-testid="stMarkdown"],
-.st-key-message_panel [data-testid="stMarkdownContainer"] {height: 100%; width: 100%;}
-.st-key-agent_panel [data-testid="stMarkdown"] > div,
-.st-key-message_panel [data-testid="stMarkdown"] > div {height: 100%;}
-.st-key-agent_panel [data-testid="stMarkdownContainer"],
-.st-key-message_panel [data-testid="stMarkdownContainer"] {margin-bottom: 0 !important;}
-.st-key-message_panel .spanel {height: 100%;}
+/* tombol di halaman ini: tanpa animasi dan kilau */
+.st-key-sim_layout .stButton, .st-key-sim_layout .stButton > button {width: 100%;}
+.st-key-sim_layout .stButton > button {min-width: 0; animation: none; box-shadow: none;}
+.st-key-sim_layout .stButton > button::after {display: none;}
+.st-key-sim_layout .stButton > button:active {transform: none;}
 
-.st-key-message_panel .spanel {padding: 32px 36px;}
-.st-key-message_panel .msg td {font-size: 16px; line-height: 1.7;}
-.st-key-agent_panel .idcard {align-items: center; text-align: center; justify-content: center; gap: 12px; padding: 18px;}
-.st-key-agent_panel .idrow, .st-key-agent_panel .prog {width: 100%;}
-.st-key-tindakan {display: flex; flex-direction: column; justify-content: space-between;}
-.st-key-email_bottom .st-key-tindakan [role="radiogroup"] {grid-template-columns: 1fr !important; grid-auto-rows: auto; gap: 8px !important;}
-.st-key-email_bottom .st-key-tindakan [role="radiogroup"] label {min-height: 46px;}
+/* tombol PILIH INDIKATOR */
+.st-key-btn_indikator .stButton > button {min-height: 50px; padding: 0 16px; border-radius: 12px; background: #0B1120; border: 1px solid #293548;}
+.st-key-btn_indikator .stButton > button:hover, .st-key-btn_indikator .stButton > button:focus:not(:active) {background: #0B1120; border: 1px solid #38BDF8;}
+.st-key-sim_layout .st-key-btn_indikator .stButton > button * {font-family: 'JetBrains Mono', monospace !important; font-size: 13px !important; letter-spacing: .1em; color: #F8FAFC !important;}
 
-@media (max-width: 1023px) {
-    body:has(.st-key-email_layout) .block-container {padding-right: 20px !important; padding-left: 20px !important;}
-    .st-key-email_layout {gap: 12px;}
-    .st-key-email_top [data-testid="stHorizontalBlock"],
-    .st-key-email_bottom [data-testid="stHorizontalBlock"] {flex-direction: column !important; gap: 12px;}
-    .st-key-email_top [data-testid="column"],
-    .st-key-email_bottom [data-testid="column"] {width: 100% !important; flex: 1 1 100% !important;}
-    .st-key-message_panel .spanel {height: auto;}
-    .st-key-agent_panel .idcard {min-height: 0; padding: 14px 18px;}
-    .st-key-indicator_grid [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px;
-    }
-    .st-key-indicator_grid [data-testid="column"] {width: 100% !important; flex: 1 1 auto !important; max-width: none !important;}
-}
-@media (max-width: 639px) {
-    body:has(.st-key-email_layout) .block-container {padding: 8px 16px 20px !important;}
-    body:has(.st-key-email_layout) .phisx-header {min-height: 44px; margin-bottom: 7px;}
-    body:has(.st-key-email_layout) .phisx-header .logo {font-size: 17px;}
-    body:has(.st-key-email_layout) .phisx-header .sub {font-size: 8px; letter-spacing: .04em;}
-    body:has(.st-key-email_layout) .phisx-header .kode {font-size: 13px;}
-    body:has(.st-key-email_layout) .steps {gap: 5px; margin-bottom: 9px;}
-    body:has(.st-key-email_layout) .steps .stp {gap: 4px; font-size: 8px; letter-spacing: .02em;}
-    body:has(.st-key-email_layout) .steps .ln {width: 8px;}
-    body:has(.st-key-email_layout) .steps .dot {width: 6px; height: 6px;}
-    body:has(.st-key-email_layout) .sim-title {font-size: 27px; margin-bottom: 12px;}
-    .st-key-email_layout {gap: 10px;}
-    .st-key-email_top [data-testid="stHorizontalBlock"],
-    .st-key-email_bottom [data-testid="stHorizontalBlock"] {gap: 10px;}
-    .st-key-message_panel .spanel {padding: 16px;}
-    .st-key-message_panel .msg td {padding: 8px 5px; font-size: 14px; line-height: 1.5;}
-    .st-key-message_panel .msg td.k {width: 70px; font-size: 10px;}
-    .st-key-message_panel .msg .link {font-size: 11px;}
-    .st-key-agent_panel .idcard {gap: 8px;}
-    .st-key-tindakan, .st-key-indicator_panel {padding: 15px;}
-    .st-key-tindakan [role="radiogroup"] {gap: 8px !important;}
-    .st-key-tindakan [role="radiogroup"] label,
-    .st-key-tindakan [role="radio"] {min-height: 54px; padding: 9px !important;}
-    .st-key-tindakan [role="radiogroup"] p,
-    .st-key-tindakan [role="radio"] p {font-size: 13px !important;}
-    .st-key-indicator_grid [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
-        gap: 8px;
-        margin-bottom: 8px;
-    }
-    .st-key-indicator_grid [data-testid="column"] {width: 100% !important; flex: 1 1 100% !important;}
-    .st-key-indicator_grid .stButton > button {min-height: 52px;}
-    .st-key-btn_kirim {
-        position: sticky;
-        bottom: 12px;
-        z-index: 5;
-        padding: 8px 0 0;
-        background: var(--surface-1);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    body:has(.st-key-email_layout) *,
-    body:has(.st-key-email_layout) *::before,
-    body:has(.st-key-email_layout) *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-    }
+/* pilihan tetap di atas, hanya daftar di bawahnya yang digulir */
+.st-key-ind_pilih {gap: 7px !important;}
+.st-key-ind_daftar {gap: 7px !important; max-height: 42vh; overflow-y: auto; flex-wrap: nowrap !important; padding: 8px 6px 2px 0; border-top: 1px solid #293548; scrollbar-width: thin; scrollbar-color: #475569 transparent;}
+.st-key-ind_daftar > div {flex: none !important;}
+.st-key-ind_pilih .stButton > button, .st-key-ind_daftar .stButton > button {min-height: 52px; height: auto; padding: 8px 12px; gap: 11px; justify-content: flex-start; text-align: left; border-radius: 12px; background: #1E293B; border: 1px solid #293548;}
+.st-key-ind_pilih .stButton > button > div, .st-key-ind_daftar .stButton > button > div {flex: 1; justify-content: flex-start; text-align: left;}
+.st-key-sim_layout .st-key-ind_pilih .stButton > button *, .st-key-sim_layout .st-key-ind_daftar .stButton > button * {font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.35; letter-spacing: 0; text-align: left; color: #CBD5E1 !important;}
+.st-key-ind_daftar .stButton > button::before, .st-key-ind_pilih .stButton > button::before {content: ""; flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid #94A3B8; border-radius: 5px; font: 700 11px/13px sans-serif; text-align: center; color: #0B1120;}
+.st-key-ind_daftar .stButton > button:hover, .st-key-ind_daftar .stButton > button:focus:not(:active) {background: #1E293B; border: 1px solid #00FFFF;}
+.st-key-ind_pilih .stButton > button, .st-key-ind_pilih .stButton > button:hover, .st-key-ind_pilih .stButton > button:focus:not(:active) {background: rgba(0,255,255,.13); border: 1.5px solid #00FFFF;}
+.st-key-sim_layout .st-key-ind_pilih .stButton > button * {color: #F8FAFC !important;}
+.st-key-ind_pilih .stButton > button::before {content: "✓"; background: #00FFFF; border-color: #00FFFF;}
+.st-key-sim_layout .st-key-ind_pilih .stButton > button::after {content: "×"; display: block; position: static; width: auto; height: auto; transform: none; background: none; animation: none; color: #00FFFF; font-size: 18px;}
+
+/* pilihan tindakan */
+.st-key-sim_aksi .stRadio, .st-key-sim_aksi [role="radiogroup"] {width: 100%;}
+.st-key-sim_aksi [role="radiogroup"] {gap: 8px;}
+.st-key-sim_aksi [role="radiogroup"] label {width: 100%; box-sizing: border-box; min-height: 46px; margin: 0; padding: 8px 12px; align-items: center; background: #1E293B; border: 1px solid #293548; border-radius: 12px;}
+.st-key-sim_aksi [role="radiogroup"] label:has(input:checked) {border-color: #00FFFF; background: rgba(0,255,255,.1);}
+.st-key-sim_aksi [role="radiogroup"] p {font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 14px !important; font-weight: 600; color: #F8FAFC !important;}
+.st-key-sim_aksi [data-testid="stWidgetLabel"] p {font-family: 'JetBrains Mono', monospace !important; font-size: 12px !important; letter-spacing: .08em; color: #94A3B8 !important;}
+.st-key-btn_jawab .stButton > button {min-height: 56px; margin-top: 8px;}
+.st-key-sim_layout .st-key-btn_jawab .stButton > button * {font-size: 16px !important;}
+.sim-err {margin-top: 4px;}
+.st-key-sim_layout .st-key-btn_indikator .stButton > button {justify-content: space-between;}
+.st-key-sim_profil .sim-h, .st-key-sim_tautan .sim-h {padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #293548;}
+.st-key-sim_profil .sim-nilai {margin: 0 0 10px;}
+.st-key-sim_kiri {min-height: max(520px, calc(100vh - 160px));}
+.st-key-sim_aksi {min-height: max(360px, calc(100vh - 470px));}
+.st-key-sim_aksi > div:has(.st-key-btn_jawab), .st-key-sim_aksi > .st-key-btn_jawab {margin-top: auto;}
+.st-key-sim_layout [data-testid="stMarkdownContainer"] {margin-bottom: 0;}
+.st-key-sim_aksi [data-testid="stElementContainer"]:has(.stRadio), .st-key-sim_aksi .stRadio, .st-key-sim_aksi .stRadio > div, .st-key-sim_aksi [role="radiogroup"] {width: 100% !important; max-width: none !important;}
+.st-key-sim_aksi [role="radiogroup"] > label, .st-key-sim_aksi [role="radiogroup"] > div {width: 100% !important; max-width: none !important;}
+.st-key-btn_jawab .stButton > button {padding: 0 8px;}
+.st-key-sim_layout .st-key-btn_jawab .stButton > button p {white-space: nowrap; letter-spacing: .06em;}
+@media (max-width: 640px) {
+    .st-key-sim_layout [data-testid="stColumn"]:nth-child(2) {order: -1;}
+    .mail {min-height: 0;}
+    .mail-isi {padding: 18px 16px;}
+    .mail-top {padding: 12px 16px;}
 }
 </style>
 """
@@ -1843,82 +1430,110 @@ def kerangka(judul, aktif=2, selesai_semua=False):
     return st.container()
 
 
+def kotak_pesan(sc, nomor, total):
+    """Pesan simulasi tampil seperti email (kotak putih). Tautan hanya gambar, tidak bisa diklik."""
+    e = html.escape
+    nama, _, alamat = sc.get("from", "").partition("<")
+    nama, alamat = nama.strip(), alamat.rstrip(">").strip()
+    isi = e(sc.get("body", "")).replace("\n", "<br>")
+    lampiran = f'<div><span class="mail-lampiran">📎 {e(sc["attachment"])}</span></div>' if sc.get("attachment") else ""
+    tombol = f'<div><span class="mail-tombol">{e(sc.get("tombol_teks", "Buka Tautan"))} ›</span></div>' if sc.get("link_text") else ""
+    return (
+        f'<div class="mail"><div class="mail-top"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2" style="vertical-align:-4px;margin-right:10px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>Email masuk</span><small>PESAN {nomor} DARI {total}</small></div>'
+        f'<div class="mail-isi"><div class="mail-dari"><div class="mail-av">{e(nama[:1].upper())}</div>'
+        f'<div><div class="mail-nama">{e(nama)}</div><div class="mail-alamat">{e(alamat)}</div></div></div>'
+        f'<div class="mail-subjek">{e(sc.get("subject", ""))}</div>'
+        f'<div class="mail-teks">{isi}</div>{lampiran}{tombol}</div></div>'
+    )
+
+
 def panel_indikator(sc, catalog):
-    """Panel indikator: pilihan terbaru berada di depan, sisanya tetap urut katalog."""
+    """Daftar indikator tersembunyi di balik panah. Yang dipilih tetap di atas."""
     ss = st.session_state
-    kunci = f"pilih_{sc['id']}"
-    ss.setdefault(kunci, [])
-    pilih = ss[kunci]
+    pilih = ss.setdefault(f"pilih_{sc['id']}", [])
+    pilih[:] = [k for k in dict.fromkeys(pilih) if k in catalog]
+    kunci_buka = f"buka_{sc['id']}"
+    buka = ss.setdefault(kunci_buka, False)
 
-    # Jaga state tetap unik dan valid, tanpa mengubah urutan pemilihan yang sah.
-    pilih[:] = list(dict.fromkeys(k for k in pilih if k in catalog))
-    tersedia = [k for k in catalog if k not in pilih]
-    tampilan = [(k, True) for k in pilih] + [(k, False) for k in tersedia]
-
-    with st.container(key="indicator_panel"):
-        st.markdown('<div class="slbl">INDIKATOR PESAN · PILIH SEMUA YANG SESUAI</div>', unsafe_allow_html=True)
-        with st.container(key="indicator_grid"):
-            for awal in range(0, len(tampilan), 3):
-                kolom = st.columns(3, gap="small")
-                for area, (k, sudah_dipilih) in zip(kolom, tampilan[awal:awal + 3]):
-                    with area:
-                        if sudah_dipilih:
-                            if st.button(f"✓ {catalog[k]['label']}  ×", key=f"del_{sc['id']}_{k}"):
-                                pilih.remove(k)
-                                st.rerun()
-                        elif st.button(catalog[k]["label"], key=f"pil_{sc['id']}_{k}"):
-                            pilih.append(k)
-                            st.rerun()
+    arah = "45deg" if not buka else "225deg"
+    with st.container(key="sim_kiri"):
+        if st.button("PILIH INDIKATOR", key="btn_indikator"):
+            ss[kunci_buka] = not buka
+            st.rerun()
+        if pilih:
+            st.markdown(f'<div class="sim-m">PILIHANMU ({len(pilih)})</div>', unsafe_allow_html=True)
+            with st.container(key="ind_pilih"):
+                for k in list(pilih):
+                    if st.button(catalog[k]["label"], key=f"sel_{sc['id']}_{k}"):
+                        pilih.remove(k)
+                        st.rerun()
+        if buka:
+            with st.container(key="ind_daftar"):
+                for k in catalog:
+                    if k not in pilih and st.button(catalog[k]["label"], key=f"ind_{sc['id']}_{k}"):
+                        pilih.append(k)
+                        st.rerun()
+    st.markdown(
+        f'<style>.st-key-sim_layout .st-key-btn_indikator .stButton > button::after {{content: ""; display: block; position: static; flex: none; width: 8px; height: 8px; background: none; animation: none; border: solid #F8FAFC; border-width: 0 2px 2px 0; transform: rotate({arah});}}</style>',
+        unsafe_allow_html=True,
+    )
     return pilih
 
 
 def halaman_simulasi(sc, catalog):
     ss = st.session_state
-    layout = kerangka(f"PESAN {ss.idx + 1} DARI {len(ss.order)}")
-    with layout:
-        with st.container(key="email_layout"):
-            # Dua baris, kedua baris memakai lebar kolom yang SAMA supaya sejajar:
-            # baris 1 = pesan | kartu agen, baris 2 = indikator | tindakan
-            with st.container(key="email_top"):
-                pesan_col, agen_col = st.columns([2.6, 1], gap="large")
-                with pesan_col:
-                    with st.container(key="message_panel"):
-                        st.markdown(panel_pesan(sc), unsafe_allow_html=True)
-                with agen_col:
-                    with st.container(key="agent_panel"):
-                        st.markdown(kartu_agen(), unsafe_allow_html=True)
+    e = html.escape
+    header(agen=ss.nama)
+    st.markdown(langkah_ke(2), unsafe_allow_html=True)
+    nama, _, alamat = sc.get("from", "").partition("<")
 
-            with st.container(key="email_bottom"):
-                indikator_col, aksi_col = st.columns([2.6, 1], gap="large")
-                with indikator_col:
-                    dipilih = panel_indikator(sc, catalog)
-                with aksi_col:
-                    with st.container(key="tindakan"):
-                        aksi = st.radio(
-                            "APA YANG AKAN KAMU LAKUKAN?",
-                            options=list(EMAIL_LABELS.keys()),
-                            format_func=lambda k: EMAIL_LABELS[k],
-                            index=None,
-                            key=f"aksi_{sc['id']}",
-                        )
-                        kirim = st.button("KIRIM JAWABAN", key="btn_kirim")
+    with st.container(key="sim_layout"):
+        kiri, tengah, kanan = st.columns([1, 2.65, 1.05], gap="medium")
+        with kiri:
+            dipilih = panel_indikator(sc, catalog)
+        with tengah:
+            st.markdown(kotak_pesan(sc, ss.idx + 1, len(ss.order)), unsafe_allow_html=True)
+        with kanan:
+            with st.container(key="sim_kanan"):
+                with st.container(key="sim_profil"):
+                    st.markdown(
+                        '<div class="sim-h">PROFIL PENGIRIM</div>'
+                        f'<div class="sim-m">NAMA</div><div class="sim-nilai">{e(nama.strip())}</div>'
+                        f'<div class="sim-m">EMAIL</div><div class="sim-nilai">{e(alamat.rstrip(">").strip())}</div>',
+                        unsafe_allow_html=True,
+                    )
+                with st.container(key="sim_tautan"):
+                    st.markdown(
+                        '<div class="sim-h">DETAIL TAUTAN</div>'
+                        f'<div class="sim-url">{e(sc.get("link_text") or "Tidak ada tautan")}</div>',
+                        unsafe_allow_html=True,
+                    )
+                with st.container(key="sim_aksi"):
+                    aksi = st.radio(
+                        "APA YANG AKAN KAMU LAKUKAN?",
+                        options=list(EMAIL_LABELS.keys()),
+                        format_func=lambda k: EMAIL_LABELS[k],
+                        index=None,
+                        key=f"aksi_{sc['id']}",
+                    )
+                    kirim = st.button("KIRIM JAWABAN", key="btn_jawab")
                     if ss.get("sim_error"):
                         st.markdown('<div class="sim-err">Pilih tindakanmu dulu sebelum mengirim.</div>', unsafe_allow_html=True)
 
-            if kirim:
-                if aksi is None:
-                    ss.sim_error = True
-                    st.rerun()
-                ss.sim_error = False
-                benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
-                poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
-                write_log(ss.nama, sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
-                ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
-                if aksi == "klik_link":
-                    ss.step = "login"
-                    st.rerun()
-                else:
-                    selesai(sc, poin, aksi)
+    if kirim:
+        if aksi is None:
+            ss.sim_error = True
+            st.rerun()
+        ss.sim_error = False
+        benar, salah, terlewat, skor_ind = hitung_indikator(sc, catalog, dipilih)
+        poin = EMAIL_POINTS[sc["is_phishing"]][aksi]
+        write_log(ss.nama, sc["id"], "email", aksi, poin, "BENAR" if poin >= BATAS_BENAR else "SALAH")
+        ss.cur = {"benar": sorted(benar), "salah": sorted(salah), "terlewat": sorted(terlewat), "skor_ind": skor_ind}
+        if aksi == "klik_link":
+            ss.step = "login"
+            st.rerun()
+        else:
+            selesai(sc, poin, aksi)
 
 
 def halaman_login_palsu(sc):
